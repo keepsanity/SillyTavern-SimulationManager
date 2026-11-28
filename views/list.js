@@ -51,9 +51,9 @@ export function renderListView() {
     let html = `<div class="sim-list-view">`;
     html += `
     <div class="sim-list-toolbar">
-        <button class="sim-new-btn" id="sim-go-create"><i class="fa-solid fa-plus"></i> 새 시뮬레이션</button>
+        <button class="menu_button sim-new-btn" id="sim-go-create"><i class="fa-solid fa-plus"></i> 새 시뮬레이션</button>
         <div class="sim-more-wrap">
-            <button class="sim-more-btn" id="sim-list-more" aria-label="이 방 시뮬 관리"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+            <button class="menu_button sim-more-btn" id="sim-list-more" aria-label="이 방 시뮬 관리"><i class="fa-solid fa-ellipsis-vertical"></i></button>
             <div class="sim-more-menu hidden" id="sim-list-more-menu">
                 <button class="sim-more-item" data-action="export"><i class="fa-solid fa-download"></i> 이 방 백업</button>
                 <button class="sim-more-item" data-action="import"><i class="fa-solid fa-file-import"></i> 가져오기</button>
@@ -190,10 +190,10 @@ function pickBackupRoom(rooms, currentKey) {
         <div class="sim-dialog-box">
             <div class="sim-dialog-title"><i class="fa-solid fa-file-import"></i> 가져올 방 선택</div>
             <div class="sim-dialog-desc">백업에 방이 ${rooms.length}개 있습니다. 고른 방의 시뮬을 <b>${escapeHtml(getCurrentChatDisplayName())}</b>에 넣습니다.</div>
-            <select class="sim-saved-prompts-select" id="sim-import-room-select">${options}</select>
+            <select class="text_pole sim-saved-prompts-select" id="sim-import-room-select">${options}</select>
             <div class="sim-dialog-buttons">
-                <button class="sim-btn" id="sim-import-cancel">취소</button>
-                <button class="sim-btn sim-btn-primary" id="sim-import-ok">가져오기</button>
+                <button class="menu_button sim-btn" id="sim-import-cancel">취소</button>
+                <button class="menu_button sim-btn sim-btn-primary" id="sim-import-ok">가져오기</button>
             </div>
         </div>`;
         document.body.appendChild(overlay);
@@ -274,7 +274,7 @@ export function renderCreateView() {
     const togglePresetField = togglesEnabled ? `
         <div class="sim-field">
             <label>토글 프리셋 (선택)</label>
-            <select class="sim-saved-prompts-select" id="sim-toggle-preset-select"></select>
+            <select class="text_pole sim-saved-prompts-select" id="sim-toggle-preset-select"></select>
         </div>
     ` : '';
 
@@ -285,7 +285,7 @@ export function renderCreateView() {
     const html = `
     <div class="sim-create-view sim-create-view-v2">
         <div class="sim-create-toolbar">
-            <button class="sim-btn" id="sim-back-to-list">
+            <button class="menu_button sim-btn" id="sim-back-to-list">
                 <i class="fa-solid fa-arrow-left"></i> 목록으로
             </button>
         </div>
@@ -294,11 +294,11 @@ export function renderCreateView() {
             <h4 class="sim-card-title"><i class="fa-solid fa-flask"></i> 새 시뮬레이션</h4>
             <div class="sim-field">
                 <label>제목</label>
-                <input type="text" class="sim-prompt-search" id="sim-title-input" placeholder="제목 (비우면 프롬프트 앞글자 사용)" />
+                <input type="text" class="text_pole sim-prompt-search" id="sim-title-input" placeholder="제목 (비우면 프롬프트 앞글자 사용)" />
             </div>
             <div class="sim-field">
                 <label>내용</label>
-                <textarea class="sim-prompt-textarea sim-prompt-textarea-lg" id="sim-prompt-input" placeholder="프롬프트 내용"></textarea>
+                <textarea class="text_pole sim-prompt-textarea sim-prompt-textarea-lg" id="sim-prompt-input" placeholder="프롬프트 내용"></textarea>
                 <small>생성·재생성은 현재 채팅 내용을 사용합니다. 생성 당시 대화는 따로 고정되지 않습니다.</small>
             </div>
         </div>
@@ -309,13 +309,13 @@ export function renderCreateView() {
                 <i class="fa-solid fa-chevron-down sim-drawer-arrow"></i>
             </summary>
             <div class="sim-drawer-body">
-                <input type="text" class="sim-prompt-search" id="sim-prompt-search" placeholder="프롬프트 검색 (제목/내용)" />
-                <select class="sim-saved-prompts-select sim-prompt-sort" id="sim-prompt-sort">
+                <input type="text" class="text_pole sim-prompt-search" id="sim-prompt-search" placeholder="프롬프트 검색 (제목/내용)" />
+                <select class="text_pole sim-saved-prompts-select sim-prompt-sort" id="sim-prompt-sort">
                     <option value="newest">최신순</option>
                     <option value="oldest">오래된순</option>
                     <option value="name">이름순</option>
                 </select>
-                <select class="sim-saved-prompts-select" id="sim-load-prompt">
+                <select class="text_pole sim-saved-prompts-select" id="sim-load-prompt">
                     ${selectOptions}
                 </select>
                 <span class="sim-create-hint" id="sim-overwrite-hint" style="display:none;">제목이나 내용을 수정하면 새 프롬프트로 저장됩니다.</span>
@@ -330,14 +330,14 @@ export function renderCreateView() {
             <div class="sim-drawer-body">
                 <div class="sim-field">
                     <label>프리셋</label>
-                    <select class="sim-saved-prompts-select" id="sim-preset-select">
+                    <select class="text_pole sim-saved-prompts-select" id="sim-preset-select">
                         ${presetOptions}
                     </select>
                 </div>
                 ${togglePresetField}
                 <div class="sim-field">
                     <label>주입 위치</label>
-                    <select class="sim-saved-prompts-select" id="sim-position-select">
+                    <select class="text_pole sim-saved-prompts-select" id="sim-position-select">
                         ${positionOptions}
                     </select>
                 </div>
@@ -360,11 +360,11 @@ export function renderCreateView() {
                 </label>
                 <div class="sim-field">
                     <label>{{char}} 대신 쓸 단어</label>
-                    <input type="text" class="sim-prompt-search" id="sim-char-alias" placeholder="비우면 원래 이름" />
+                    <input type="text" class="text_pole sim-prompt-search" id="sim-char-alias" placeholder="비우면 원래 이름" />
                 </div>
                 <div class="sim-field">
                     <label>{{user}} 대신 쓸 단어</label>
-                    <input type="text" class="sim-prompt-search" id="sim-user-alias" placeholder="비우면 원래 이름" />
+                    <input type="text" class="text_pole sim-prompt-search" id="sim-user-alias" placeholder="비우면 원래 이름" />
                 </div>
                 <span class="sim-create-hint">교체 체크가 끝난 결과에 적용됩니다. 여러 방에 보낼 때는 현재 방에만 적용됩니다.</span>
             </div>
@@ -390,7 +390,7 @@ export function renderCreateView() {
             </summary>
             <div class="sim-drawer-body">
                 <span class="sim-create-hint">현재 방은 기본 포함됩니다. 다른 방을 추가로 선택하면 함께 전송하고, 현재 방을 빼려면 (현재) 항목 체크를 해제하세요. 선택한 방마다 차례로 열어 같은 시뮬을 생성·저장하며, 끝나면 원래 방으로 돌아옵니다.</span>
-                <input type="text" class="sim-prompt-search" id="sim-multisend-search" placeholder="채팅방 검색 (이름)" />
+                <input type="text" class="text_pole sim-prompt-search" id="sim-multisend-search" placeholder="채팅방 검색 (이름)" />
                 <label class="sim-checkbox-label sim-multisend-allrow">
                     <input type="checkbox" id="sim-multisend-all" />
                     <span>보이는 항목 전체 선택</span>
@@ -407,8 +407,8 @@ export function renderCreateView() {
         footer.classList.remove('hidden');
         footer.innerHTML = `
         <div class="sim-create-actions">
-            <button class="sim-btn" id="sim-cancel-create">취소</button>
-            <button class="sim-btn sim-btn-primary" id="sim-send-btn"><i class="fa-solid fa-paper-plane"></i> 시뮬 전송</button>
+            <button class="menu_button sim-btn" id="sim-cancel-create">취소</button>
+            <button class="menu_button sim-btn sim-btn-primary" id="sim-send-btn"><i class="fa-solid fa-paper-plane"></i> 시뮬 전송</button>
         </div>`;
     }
 

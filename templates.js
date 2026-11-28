@@ -70,7 +70,7 @@ export function buildSettingsHTML() {
 
                     <hr class="sim-settings-hr" />
 
-                    <button class="sim-btn sim-btn-primary sim-settings-wide-btn" id="sim-global-viewer-btn">
+                    <button class="menu_button sim-btn sim-btn-primary sim-settings-wide-btn" id="sim-global-viewer-btn">
                         <i class="fa-solid fa-layer-group"></i> 시뮬레이션 모아보기
                     </button>
 
@@ -141,7 +141,7 @@ export function buildSettingsHTML() {
                         <label class="sim-settings-label">요약 프롬프트 (선택)</label>
                         <textarea id="sim-lore-prompt" class="text_pole sim-settings-textarea" placeholder="비워두면 기본 프롬프트 사용"></textarea>
                     </div>
-                    <button class="sim-btn sim-settings-wide-btn" id="sim-lore-prompt-default-btn">
+                    <button class="menu_button sim-btn sim-settings-wide-btn" id="sim-lore-prompt-default-btn">
                         <i class="fa-solid fa-rotate-left"></i> 기본 프롬프트 불러오기
                     </button>
                     <div class="sim-settings-hint">
@@ -151,7 +151,7 @@ export function buildSettingsHTML() {
 
                     <hr class="sim-settings-hr" />
 
-                    <button class="sim-btn sim-btn-primary sim-settings-wide-btn" id="sim-open-prompt-manager-btn">
+                    <button class="menu_button sim-btn sim-btn-primary sim-settings-wide-btn" id="sim-open-prompt-manager-btn">
                         <i class="fa-solid fa-bookmark"></i> 저장된 프롬프트 관리
                     </button>
                 </div>

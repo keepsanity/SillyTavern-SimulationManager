@@ -78,10 +78,10 @@ export function renderDetailView() {
     if (S.isEditingPrompt) {
         promptBoxContent = `
             <div class="sim-detail-prompt-label">시뮬 요청 <span class="sim-muted-note">(수정 중)</span></div>
-            <textarea class="sim-edit-prompt-textarea" id="sim-edit-prompt-input">${escapeHtml(normalizePromptText(sim.promptText))}</textarea>
+            <textarea class="text_pole sim-edit-prompt-textarea" id="sim-edit-prompt-input">${escapeHtml(normalizePromptText(sim.promptText))}</textarea>
             <div class="sim-edit-prompt-actions">
-                <button class="sim-btn" id="sim-edit-cancel">취소</button>
-                <button class="sim-btn sim-btn-primary" id="sim-edit-save">저장</button>
+                <button class="menu_button sim-btn" id="sim-edit-cancel">취소</button>
+                <button class="menu_button sim-btn sim-btn-primary" id="sim-edit-save">저장</button>
             </div>`;
     } else {
         promptBoxContent = `
@@ -99,7 +99,7 @@ export function renderDetailView() {
     if (S.isEditingTitle) {
         titleBlock = `
             <div class="sim-detail-title-row">
-                <input type="text" class="sim-title-edit-input" id="sim-title-edit-input"
+                <input type="text" class="text_pole sim-title-edit-input" id="sim-title-edit-input"
                     value="${escapeHtml(sim.customTitle || getSimDisplayTitle(sim))}"
                     placeholder="비우면 기본 제목으로" />
                 <button class="sim-btn-icon" id="sim-title-edit-save" title="저장"><i class="fa-solid fa-check"></i></button>
@@ -144,17 +144,17 @@ export function renderDetailView() {
         <div class="sim-detail-settings-edit" id="sim-detail-settings-edit" style="display:none;">
             <div>
                 <label>프리셋</label>
-                <select class="sim-saved-prompts-select" id="sim-detail-preset-select"></select>
+                <select class="text_pole sim-saved-prompts-select" id="sim-detail-preset-select"></select>
             </div>
             ${togglesEnabledForDetail ? `
             <div>
                 <label>토글 프리셋</label>
-                <select class="sim-saved-prompts-select" id="sim-detail-toggle-preset-select"></select>
+                <select class="text_pole sim-saved-prompts-select" id="sim-detail-toggle-preset-select"></select>
             </div>
             ` : ''}
             <div>
                 <label>주입 위치</label>
-                <select class="sim-saved-prompts-select" id="sim-detail-position-select">
+                <select class="text_pole sim-saved-prompts-select" id="sim-detail-position-select">
                     ${positionSelectOptions}
                 </select>
             </div>
@@ -168,18 +168,18 @@ export function renderDetailView() {
             </label>
             <div>
                 <label>{{char}} 대신 쓸 단어</label>
-                <input type="text" class="sim-prompt-search" id="sim-detail-char-alias" placeholder="비우면 원래 이름" />
+                <input type="text" class="text_pole sim-prompt-search" id="sim-detail-char-alias" placeholder="비우면 원래 이름" />
             </div>
             <div>
                 <label>{{user}} 대신 쓸 단어</label>
-                <input type="text" class="sim-prompt-search" id="sim-detail-user-alias" placeholder="비우면 원래 이름" />
+                <input type="text" class="text_pole sim-prompt-search" id="sim-detail-user-alias" placeholder="비우면 원래 이름" />
             </div>
         </div>`;
 
     const html = `
     <div class="sim-detail-view">
         <div class="sim-detail-topbar">
-            <button class="sim-btn" id="sim-back-to-list">
+            <button class="menu_button sim-btn" id="sim-back-to-list">
                 <i class="fa-solid fa-arrow-left"></i> 목록으로
             </button>
             ${titleBlock}
@@ -200,12 +200,12 @@ export function renderDetailView() {
                 ${responseCount > 0 ? `
                 <div class="sim-response-tools">
                     <div class="sim-response-nav">
-                        <button id="sim-prev-response" aria-label="이전 답변" ${currentIdx <= 0 ? 'disabled' : ''}><i class="fa-solid fa-chevron-left"></i></button>
+                        <button class="menu_button" id="sim-prev-response" aria-label="이전 답변" ${currentIdx <= 0 ? 'disabled' : ''}><i class="fa-solid fa-chevron-left"></i></button>
                         <span class="sim-response-counter">${currentIdx + 1} / ${responseCount}</span>
-                        <button id="sim-next-response" aria-label="다음 답변" ${currentIdx >= responseCount - 1 ? 'disabled' : ''}><i class="fa-solid fa-chevron-right"></i></button>
+                        <button class="menu_button" id="sim-next-response" aria-label="다음 답변" ${currentIdx >= responseCount - 1 ? 'disabled' : ''}><i class="fa-solid fa-chevron-right"></i></button>
                     </div>
                     <div class="sim-more-wrap">
-                        <button class="sim-more-btn sim-more-btn-sm" id="sim-response-more" aria-label="이 답변으로 할 일"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                        <button class="menu_button sim-more-btn sim-more-btn-sm" id="sim-response-more" aria-label="이 답변으로 할 일"><i class="fa-solid fa-ellipsis-vertical"></i></button>
                         <div class="sim-more-menu hidden" id="sim-response-more-menu">
                             <button class="sim-more-item" id="sim-new-chat-btn"><i class="fa-solid fa-comment-dots"></i> 새 챗으로 시작</button>
                             <button class="sim-more-item" id="sim-insert-chat-btn"><i class="fa-solid fa-file-import"></i> 기존 챗에 삽입</button>
@@ -232,15 +232,15 @@ export function renderDetailView() {
         footer.innerHTML = `
         <div class="sim-detail-actions">
             <div class="sim-more-wrap">
-                <button class="sim-more-btn" id="sim-detail-more" aria-label="이 시뮬 관리"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                <button class="menu_button sim-more-btn" id="sim-detail-more" aria-label="이 시뮬 관리"><i class="fa-solid fa-ellipsis-vertical"></i></button>
                 <div class="sim-more-menu sim-more-menu-up hidden" id="sim-detail-more-menu">
                     <button class="sim-more-item sim-more-item-danger" id="sim-delete-sim"><i class="fa-solid fa-trash"></i> 시뮬 삭제</button>
                 </div>
             </div>
-            ${S.unsavedChatKey === getCurrentChatKey() ? '<button class="sim-btn" id="sim-retry-save">저장 재시도</button>' : ''}
-            <button class="sim-btn${responseCount > 0 ? '' : ' sim-btn-primary'}" id="sim-regenerate"><i class="fa-solid fa-rotate-right"></i> 재생성</button>
-            ${responseCount > 0 ? `<button class="sim-btn" id="sim-continue-dir"><i class="fa-solid fa-signs-post"></i> OOC</button>` : ''}
-            ${responseCount > 0 ? `<button class="sim-btn sim-btn-primary" id="sim-continue"><i class="fa-solid fa-forward"></i> 이어쓰기</button>` : ''}
+            ${S.unsavedChatKey === getCurrentChatKey() ? '<button class="menu_button sim-btn" id="sim-retry-save">저장 재시도</button>' : ''}
+            ${responseCount > 0 ? `<button class="menu_button sim-btn" id="sim-continue"><i class="fa-solid fa-forward"></i> 이어쓰기</button>` : ''}
+            ${responseCount > 0 ? `<button class="menu_button sim-btn" id="sim-continue-dir"><i class="fa-solid fa-signs-post"></i> OOC</button>` : ''}
+            <button class="menu_button sim-btn sim-btn-primary" id="sim-regenerate"><i class="fa-solid fa-rotate-right"></i> 재생성</button>
         </div>`;
     }
 
@@ -732,10 +732,10 @@ export function renderResponseParts(sim, responseIdx, currentEditPart = null, is
         if (!isGlobal && currentEditPart === partIdx) {
             // 수정 모드
             return `<div class="sim-response-part" data-part-idx="${partIdx}">
-                <textarea class="sim-edit-response-textarea" id="${partKey}-edit-input">${escapeHtml(part)}</textarea>
+                <textarea class="text_pole sim-edit-response-textarea" id="${partKey}-edit-input">${escapeHtml(part)}</textarea>
                 <div class="sim-edit-prompt-actions">
-                    <button class="sim-btn" data-action="part-edit-cancel" data-part="${partIdx}">취소</button>
-                    <button class="sim-btn sim-btn-primary" data-action="part-edit-save" data-part="${partIdx}">저장</button>
+                    <button class="menu_button sim-btn" data-action="part-edit-cancel" data-part="${partIdx}">취소</button>
+                    <button class="menu_button sim-btn sim-btn-primary" data-action="part-edit-save" data-part="${partIdx}">저장</button>
                 </div>
             </div>`;
         }

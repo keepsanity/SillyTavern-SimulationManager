@@ -251,15 +251,15 @@ function showPromptPreviewModal(view) {
                 <div class="sim-preview-chips">${chips}</div>
             </div>
             <div class="sim-preview-toolbar">
-                <input type="text" id="sim-preview-search" class="sim-preview-search" placeholder="내용 검색" />
+                <input type="text" id="sim-preview-search" class="text_pole sim-preview-search" placeholder="내용 검색" />
                 <span class="sim-preview-search-info" id="sim-preview-search-info"></span>
-                <button class="sim-btn sim-btn-mini" id="sim-preview-expand"><i class="fa-solid fa-angles-down"></i> 모두 펼치기</button>
-                <button class="sim-btn sim-btn-mini" id="sim-preview-copy"><i class="fa-solid fa-copy"></i> 복사</button>
+                <button class="menu_button sim-btn sim-btn-mini" id="sim-preview-expand"><i class="fa-solid fa-angles-down"></i> 모두 펼치기</button>
+                <button class="menu_button sim-btn sim-btn-mini" id="sim-preview-copy"><i class="fa-solid fa-copy"></i> 복사</button>
             </div>
             <div class="sim-preview-body" id="sim-preview-body"></div>
             <div class="sim-preview-foot">
-                <button class="sim-btn" id="sim-preview-cancel">취소</button>
-                <button class="sim-btn sim-btn-primary" id="sim-preview-send"><i class="fa-solid fa-paper-plane"></i> 전송</button>
+                <button class="menu_button sim-btn" id="sim-preview-cancel">취소</button>
+                <button class="menu_button sim-btn sim-btn-primary" id="sim-preview-send"><i class="fa-solid fa-paper-plane"></i> 전송</button>
             </div>
         </div>`;
         document.body.appendChild(overlay);

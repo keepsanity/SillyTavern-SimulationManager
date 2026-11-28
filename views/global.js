@@ -99,9 +99,9 @@ export function renderGlobalListView() {
     html += `<div class="sim-global-title">
         <span><i class="fa-solid fa-layer-group"></i> 전체 시뮬레이션 모아보기</span>
         <span class="sim-global-actions">
-            <button class="sim-btn sim-btn-sm" id="sim-global-export" title="전체 시뮬을 방별 JSON 으로 나눠 zip 백업"><i class="fa-solid fa-download"></i> 백업</button>
-            <button class="sim-btn sim-btn-sm" id="sim-global-cleanup" title="삭제된 채팅·빈 항목 정리"><i class="fa-solid fa-broom"></i> 정리</button>
-            <button class="sim-btn sim-btn-sm" id="sim-global-rescan" title="다시 스캔"><i class="fa-solid fa-arrows-rotate"></i> 새로고침</button>
+            <button class="menu_button sim-btn sim-btn-sm" id="sim-global-export" title="전체 시뮬을 방별 JSON 으로 나눠 zip 백업"><i class="fa-solid fa-download"></i> 백업</button>
+            <button class="menu_button sim-btn sim-btn-sm" id="sim-global-cleanup" title="삭제된 채팅·빈 항목 정리"><i class="fa-solid fa-broom"></i> 정리</button>
+            <button class="menu_button sim-btn sim-btn-sm" id="sim-global-rescan" title="다시 스캔"><i class="fa-solid fa-arrows-rotate"></i> 새로고침</button>
         </span>
     </div>`;
 
@@ -200,7 +200,7 @@ export async function renderGlobalSimListView() {
     maybeResetContentScroll('globalSimList', chatKey);
 
     let html = `<div class="sim-global-list-view">`;
-    html += `<button class="sim-btn sim-back-btn" id="sim-back-to-global-list">
+    html += `<button class="menu_button sim-btn sim-back-btn" id="sim-back-to-global-list">
         <i class="fa-solid fa-arrow-left"></i> 채팅 목록으로
     </button>`;
     html += `<div class="sim-global-chat-badge">
@@ -279,7 +279,7 @@ export function renderGlobalDetailView() {
 
     const html = `
     <div class="sim-detail-view">
-        <button class="sim-btn sim-back-btn" id="sim-back-to-global-simlist">
+        <button class="menu_button sim-btn sim-back-btn" id="sim-back-to-global-simlist">
             <i class="fa-solid fa-arrow-left"></i> 시뮬 목록으로
         </button>
 
@@ -301,9 +301,9 @@ export function renderGlobalDetailView() {
                 <span class="sim-section-label">응답</span>
                 ${responseCount > 0 ? `
                 <div class="sim-response-nav">
-                    <button id="sim-gv-prev" ${currentIdx <= 0 ? 'disabled' : ''}><i class="fa-solid fa-chevron-left"></i></button>
+                    <button class="menu_button" id="sim-gv-prev" ${currentIdx <= 0 ? 'disabled' : ''}><i class="fa-solid fa-chevron-left"></i></button>
                     <span class="sim-response-counter">${currentIdx + 1} / ${responseCount}</span>
-                    <button id="sim-gv-next" ${currentIdx >= responseCount - 1 ? 'disabled' : ''}><i class="fa-solid fa-chevron-right"></i></button>
+                    <button class="menu_button" id="sim-gv-next" ${currentIdx >= responseCount - 1 ? 'disabled' : ''}><i class="fa-solid fa-chevron-right"></i></button>
                 </div>
                 ` : ''}
             </div>

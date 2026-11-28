@@ -142,12 +142,8 @@
 .sim-new-btn {
     width: 100%;
     padding: 6px 14px;
-    border: 1px solid var(--sim-line);
-    border-radius: var(--sim-radius);
     background: var(--sim-fill);
-    color: var(--sim-text);
     cursor: pointer;
-    font-size: var(--sim-fs);
     font-weight: 600;
     display: flex;
     align-items: center;
@@ -214,12 +210,6 @@
 .sim-prompt-textarea {
     width: 100%;
     padding: 9px 12px;
-    border: 1px solid var(--sim-line);
-    border-radius: var(--sim-radius);
-    background: var(--sim-bg);
-    color: var(--sim-text);
-    font-size: var(--sim-fs);
-    transition: border-color 0.15s ease;
     margin-bottom: 0;
     box-sizing: border-box;
     max-width: 100%;
@@ -292,14 +282,7 @@
 
 .sim-btn {
     padding: 4px 12px;
-    border: 1px solid var(--sim-line);
-    border-radius: var(--sim-radius);
     cursor: pointer;
-    font-size: var(--sim-fs);
-    font-weight: 400;
-    transition: border-color 0.15s ease;
-    background: transparent;
-    color: var(--sim-text);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -311,12 +294,11 @@
 }
 
 .sim-btn:hover {
-    border-color: var(--sim-accent);
+
 }
 
 .sim-btn-primary {
     background: var(--sim-fill);
-    color: var(--sim-text);
     border-color: color-mix(in srgb, var(--sim-accent) 55%, transparent);
     font-weight: 600;
 }
@@ -362,12 +344,7 @@
     height: 100%;
     min-width: 36px;
     padding: 0 10px;
-    border: 1px solid var(--sim-line);
-    border-radius: var(--sim-radius);
-    background: transparent;
-    color: var(--sim-text);
     cursor: pointer;
-    font-size: var(--sim-fs-l);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -375,7 +352,7 @@
 }
 
 .sim-more-btn:hover {
-    border-color: var(--sim-accent);
+
 }
 
 .sim-more-menu {
@@ -521,11 +498,6 @@
     width: 100%;
     min-height: 40vh;
     padding: 10px;
-    border: 1px solid var(--sim-accent);
-    border-radius: var(--sim-radius);
-    background: var(--sim-bg);
-    color: var(--sim-text);
-    font-size: var(--sim-fs);
     resize: vertical;
     font-family: inherit;
     line-height: 1.5;
@@ -541,11 +513,6 @@
     width: 100%;
     min-height: 50vh;
     padding: 10px;
-    border: 1px solid var(--sim-accent);
-    border-radius: var(--sim-radius);
-    background: var(--sim-bg);
-    color: var(--sim-text);
-    font-size: var(--sim-fs);
     resize: vertical;
     font-family: inherit;
     line-height: 1.6;
@@ -625,21 +592,14 @@
 }
 
 .sim-response-nav button {
-    background: none;
-    border: 1px solid var(--sim-line);
-    color: var(--sim-text);
-    border-radius: var(--sim-radius);
     padding: 2px 8px;
     cursor: pointer;
-    font-size: var(--sim-fs);
-    transition: all 0.2s;
     min-width: 30px;
     min-height: 28px;
 }
 
 .sim-response-nav button:hover {
-    border-color: var(--sim-accent);
-    color: var(--sim-accent);
+
 }
 
 .sim-response-nav button:disabled {
@@ -1055,11 +1015,6 @@
     width: 100%;
     min-height: 100px;
     padding: 10px;
-    border: 1px solid var(--sim-line);
-    border-radius: var(--sim-radius);
-    background: var(--sim-bg);
-    color: var(--sim-text);
-    font-size: var(--sim-fs);
     resize: vertical;
     font-family: inherit;
     line-height: 1.5;
@@ -1337,11 +1292,6 @@
     flex: 1;
     min-width: 0;
     padding: 5px 8px;
-    border: 1px solid var(--sim-accent);
-    border-radius: var(--sim-radius);
-    background: var(--sim-bg);
-    color: var(--sim-text);
-    font-size: var(--sim-fs);
     font-weight: 600;
 }
 
@@ -1617,11 +1567,6 @@
     flex: 1 1 160px;
     min-width: 0;
     padding: 6px 10px;
-    border: 1px solid var(--sim-line);
-    border-radius: var(--sim-radius);
-    background: var(--sim-bg);
-    color: var(--sim-text);
-    font-size: var(--sim-fs);
     box-sizing: border-box;
 }
 
@@ -1901,14 +1846,8 @@
     height: auto;
     margin: 0;
     padding: 9px 12px;
-    border: 1px solid var(--sim-line);
-    border-radius: var(--sim-radius);
-    background: var(--sim-bg);
-    color: var(--sim-text);
     font-family: inherit;
-    font-size: var(--sim-fs);
     line-height: 1.4;
-    transition: border-color 0.15s ease;
 }
 
 .sim-dialog-box-form .sim-saved-prompts-select:focus,
@@ -2263,4 +2202,118 @@
     margin-right: 0;
     width: 10px;
     text-align: center;
+}
+
+/* ============================================
+   ST 기본 부품 위에 얹는 배치
+   버튼은 .menu_button, 입력칸은 .text_pole 을 같이 달고 있어서
+   색·선·모서리는 테마가 준 걸 그대로 받는다. 여기서는 크기와 간격만 잡는다.
+   ============================================ */
+.sim-btn.menu_button,
+.sim-new-btn.menu_button,
+.sim-more-btn.menu_button,
+.sim-response-nav .menu_button {
+    margin: 0;
+    width: auto;
+}
+
+.sim-btn.menu_button {
+    display: inline-flex;
+    padding: 4px 12px;
+}
+
+.sim-btn-sm.menu_button {
+    padding: 4px 10px;
+}
+
+.sim-new-btn.menu_button {
+    display: flex;
+    width: 100%;
+    padding: 6px 14px;
+}
+
+.sim-more-btn.menu_button {
+    padding: 0 10px;
+}
+
+.sim-more-btn-sm.menu_button {
+    padding: 0 8px;
+}
+
+.sim-response-nav .menu_button {
+    padding: 2px 8px;
+}
+
+.sim-footer .sim-btn.menu_button {
+    padding: 6px 14px;
+}
+
+.sim-detail-actions .sim-btn.menu_button {
+    padding: 4px 8px;
+}
+
+.sim-dialog-buttons .sim-btn.menu_button {
+    padding: 8px 12px;
+}
+
+.sim-btn.sim-settings-wide-btn {
+    width: 100%;
+}
+
+.sim-create-toolbar .sim-btn.menu_button {
+    padding: 6px 8px;
+    background: transparent;
+    border-color: transparent;
+}
+
+/* 강조 버튼은 테마 버튼 위에 강조색 면만 얹는다 */
+.sim-btn-primary.menu_button,
+.sim-new-btn.menu_button {
+    filter: none;
+    background-color: var(--sim-fill);
+    border-color: color-mix(in srgb, var(--sim-accent) 55%, transparent);
+}
+
+.sim-btn-danger.menu_button {
+    color: var(--sim-danger);
+    border-color: var(--sim-danger-soft);
+}
+
+.sim-btn-primary.sim-btn-danger.menu_button {
+    background-color: transparent;
+    border-color: var(--sim-danger);
+}
+
+.text_pole.sim-prompt-search,
+.text_pole.sim-saved-prompts-select,
+.text_pole.sim-prompt-textarea,
+.text_pole.sim-edit-prompt-textarea,
+.text_pole.sim-edit-response-textarea,
+.text_pole.sim-revision-textarea,
+.text_pole.sim-title-edit-input,
+.text_pole.sim-preview-search {
+    margin: 0;
+    padding: 6px 10px;
+}
+
+.text_pole.sim-saved-prompts-select {
+    padding-right: 24px;
+}
+
+.text_pole.sim-edit-prompt-textarea {
+    margin-top: 6px;
+}
+
+.text_pole.sim-revision-textarea {
+    margin-bottom: 12px;
+}
+
+.text_pole.sim-preview-search {
+    flex: 1 1 160px;
+    width: auto;
+}
+
+.text_pole.sim-title-edit-input {
+    padding: 4px 8px;
+    width: auto;
 }

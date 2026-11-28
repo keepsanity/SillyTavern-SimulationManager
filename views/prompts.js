@@ -19,7 +19,7 @@ export function renderPromptManagerView() {
     const prompts = getSavedPrompts();
 
     let html = `<div class="sim-list-view">
-        <input type="text" class="sim-prompt-search sim-pm-search" id="sim-pm-search" placeholder="프롬프트 검색..." />`;
+        <input type="text" class="text_pole sim-prompt-search sim-pm-search" id="sim-pm-search" placeholder="프롬프트 검색..." />`;
 
     if (prompts.length === 0) {
         html += `<div class="sim-empty"><i class="fa-solid fa-bookmark sim-empty-icon"></i>저장된 프롬프트가 없습니다.</div>`;
@@ -41,8 +41,8 @@ export function renderPromptManagerView() {
         footer.classList.remove('hidden');
         footer.innerHTML = `
         <div class="sim-create-actions">
-            <button class="sim-btn" id="sim-pm-back"><i class="fa-solid fa-arrow-left"></i> 뒤로</button>
-            <button class="sim-btn sim-btn-primary" id="sim-pm-new"><i class="fa-solid fa-plus"></i> 새 프롬프트</button>
+            <button class="menu_button sim-btn" id="sim-pm-back"><i class="fa-solid fa-arrow-left"></i> 뒤로</button>
+            <button class="menu_button sim-btn sim-btn-primary" id="sim-pm-new"><i class="fa-solid fa-plus"></i> 새 프롬프트</button>
         </div>`;
     }
 
@@ -76,18 +76,18 @@ export function renderPromptEditView(promptId) {
     container.innerHTML = `
     <div class="sim-create-view sim-create-view-v2 sim-prompt-edit-view">
         <div class="sim-create-toolbar">
-            <button class="sim-btn" id="sim-pe-back"><i class="fa-solid fa-arrow-left"></i> 목록으로</button>
+            <button class="menu_button sim-btn" id="sim-pe-back"><i class="fa-solid fa-arrow-left"></i> 목록으로</button>
         </div>
         <div class="sim-card sim-card-main">
             <h4 class="sim-card-title"><i class="fa-solid fa-bookmark"></i> ${prompt ? '프롬프트 수정' : '새 프롬프트'}</h4>
             <div class="sim-field">
                 <label>이름</label>
-                <input type="text" class="sim-prompt-search" id="sim-pe-name"
+                <input type="text" class="text_pole sim-prompt-search" id="sim-pe-name"
                     placeholder="프롬프트 이름" value="${prompt ? escapeHtml(prompt.name) : ''}" />
             </div>
             <div class="sim-field">
                 <label>내용</label>
-                <textarea class="sim-prompt-textarea sim-prompt-textarea-lg" id="sim-pe-content"
+                <textarea class="text_pole sim-prompt-textarea sim-prompt-textarea-lg" id="sim-pe-content"
                     placeholder="프롬프트 내용">${prompt ? escapeHtml(prompt.content) : ''}</textarea>
             </div>
         </div>
@@ -98,8 +98,8 @@ export function renderPromptEditView(promptId) {
         footer.classList.remove('hidden');
         footer.innerHTML = `
         <div class="sim-create-actions">
-            ${prompt ? `<button class="sim-btn sim-btn-danger" id="sim-pe-delete"><i class="fa-solid fa-trash"></i> 삭제</button>` : ''}
-            <button class="sim-btn sim-btn-primary" id="sim-pe-save"><i class="fa-solid fa-floppy-disk"></i> 저장</button>
+            ${prompt ? `<button class="menu_button sim-btn sim-btn-danger" id="sim-pe-delete"><i class="fa-solid fa-trash"></i> 삭제</button>` : ''}
+            <button class="menu_button sim-btn sim-btn-primary" id="sim-pe-save"><i class="fa-solid fa-floppy-disk"></i> 저장</button>
         </div>`;
     }
 

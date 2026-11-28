@@ -232,7 +232,7 @@ export function showLoreEntryDialog(responseText) {
             <div class="sim-lore-form">
             <div class="sim-field">
                 <label>대상 로어북</label>
-                <select class="sim-saved-prompts-select" id="sim-lore-book">
+                <select class="text_pole sim-saved-prompts-select" id="sim-lore-book">
                     ${books.map(n => `<option value="${escapeHtml(n)}"${n === initialBook ? ' selected' : ''}>${escapeHtml(n)}</option>`).join('')}
                 </select>
             </div>
@@ -245,7 +245,7 @@ export function showLoreEntryDialog(responseText) {
 
             <div class="sim-field">
                 <label>활성화 방식</label>
-                <select class="sim-saved-prompts-select" id="sim-lore-act">
+                <select class="text_pole sim-saved-prompts-select" id="sim-lore-act">
                     ${optionsHtml(LORE_ACTIVATION_LABELS, defaults.activation)}
                 </select>
             </div>
@@ -258,7 +258,7 @@ export function showLoreEntryDialog(responseText) {
 
             <div class="sim-field">
                 <label>위치</label>
-                <select class="sim-saved-prompts-select" id="sim-lore-pos">
+                <select class="text_pole sim-saved-prompts-select" id="sim-lore-pos">
                     ${optionsHtml(LORE_POSITION_LABELS, defaults.position)}
                 </select>
             </div>
@@ -275,9 +275,9 @@ export function showLoreEntryDialog(responseText) {
             </div>
 
             <div class="sim-dialog-buttons">
-                <button class="sim-btn sim-btn-muted" id="sim-lore-cancel">취소</button>
-                <button class="sim-btn" id="sim-lore-resummarize"><i class="fa-solid fa-rotate-right"></i> 다시 요약</button>
-                <button class="sim-btn sim-btn-primary" id="sim-lore-save"><i class="fa-solid fa-floppy-disk"></i> 저장</button>
+                <button class="menu_button sim-btn sim-btn-muted" id="sim-lore-cancel">취소</button>
+                <button class="menu_button sim-btn" id="sim-lore-resummarize"><i class="fa-solid fa-rotate-right"></i> 다시 요약</button>
+                <button class="menu_button sim-btn sim-btn-primary" id="sim-lore-save"><i class="fa-solid fa-floppy-disk"></i> 저장</button>
             </div>
         </div>`;
     document.body.appendChild(overlay);

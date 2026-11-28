@@ -255,7 +255,7 @@ export function showMultiSendPanel(total) {
         </div>
         <div id="sim-ms-status" class="sim-ms-status">준비 중...</div>
         <div class="sim-ms-bar"><div id="sim-ms-bar-fill"></div></div>
-        <button id="sim-ms-stop" class="sim-btn sim-btn-danger sim-ms-stop"><i class="fa-solid fa-stop"></i> 중지</button>
+        <button id="sim-ms-stop" class="menu_button sim-btn sim-btn-danger sim-ms-stop"><i class="fa-solid fa-stop"></i> 중지</button>
     </div>`;
     document.body.insertAdjacentHTML('beforeend', html);
     document.getElementById('sim-ms-stop')?.addEventListener('click', () => {

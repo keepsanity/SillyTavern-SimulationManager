@@ -552,11 +552,11 @@ export function showDirectedContinueDialog(sim, responseIdx, { regenerate = fals
         <div class="sim-dialog-box">
             <div class="sim-dialog-title"><i class="fa-solid fa-signs-post"></i> ${regenerate ? 'OOC 재생성' : 'OOC 이어쓰기'}</div>
             <p class="sim-dialog-note">다음 내용이 어떻게 흘러갈지 적어주세요.</p>
-            <textarea id="sim-continue-direction" class="sim-revision-textarea" placeholder="어떤 방향으로 이어갈까요?"></textarea>
+            <textarea id="sim-continue-direction" class="text_pole sim-revision-textarea" placeholder="어떤 방향으로 이어갈까요?"></textarea>
             <p class="sim-dialog-note-dim">마지막에 쓴 지시는 저장됩니다.</p>
             <div class="sim-dialog-buttons">
-                <button class="sim-btn" id="sim-continue-direction-cancel">취소</button>
-                <button class="sim-btn sim-btn-primary" id="sim-continue-direction-send"><i class="fa-solid ${regenerate ? 'fa-rotate-right' : 'fa-forward'}"></i> ${regenerate ? '재생성' : '이어쓰기'}</button>
+                <button class="menu_button sim-btn" id="sim-continue-direction-cancel">취소</button>
+                <button class="menu_button sim-btn sim-btn-primary" id="sim-continue-direction-send"><i class="fa-solid ${regenerate ? 'fa-rotate-right' : 'fa-forward'}"></i> ${regenerate ? '재생성' : '이어쓰기'}</button>
             </div>
         </div>`;
     document.body.appendChild(overlay);
@@ -705,10 +705,10 @@ export function showPartRevisionDialog(sim, responseIdx, partIdx) {
         <div class="sim-dialog-box">
             <div class="sim-dialog-title"><i class="fa-solid fa-wand-magic-sparkles"></i> 통제광 (파트 ${partIdx + 1})</div>
             <p class="sim-dialog-note">이 파트를 어떻게 수정할지 피드백을 입력하세요.</p>
-            <textarea id="sim-part-revision-feedback" class="sim-revision-textarea" placeholder="어떻게 수정할까요?"></textarea>
+            <textarea id="sim-part-revision-feedback" class="text_pole sim-revision-textarea" placeholder="어떻게 수정할까요?"></textarea>
             <div class="sim-dialog-buttons">
-                <button class="sim-btn" id="sim-part-revision-cancel">취소</button>
-                <button class="sim-btn sim-btn-primary" id="sim-part-revision-send"><i class="fa-solid fa-paper-plane"></i> 요청</button>
+                <button class="menu_button sim-btn" id="sim-part-revision-cancel">취소</button>
+                <button class="menu_button sim-btn sim-btn-primary" id="sim-part-revision-send"><i class="fa-solid fa-paper-plane"></i> 요청</button>
             </div>
         </div>`;
     document.body.appendChild(overlay);
@@ -798,9 +798,9 @@ export function showNewChatDialog(promptText, responseText) {
             <div class="sim-dialog-title">새 챗 시작</div>
             <div class="sim-dialog-desc">이 시뮬 응답을 그리팅으로 새 챗을 시작합니다.</div>
             <div class="sim-dialog-buttons">
-                <button class="sim-btn" id="sim-newchat-response-only">응답만</button>
-                <button class="sim-btn" id="sim-newchat-with-request">요청 포함</button>
-                <button class="sim-btn sim-btn-muted" id="sim-newchat-cancel">취소</button>
+                <button class="menu_button sim-btn" id="sim-newchat-response-only">응답만</button>
+                <button class="menu_button sim-btn" id="sim-newchat-with-request">요청 포함</button>
+                <button class="menu_button sim-btn sim-btn-muted" id="sim-newchat-cancel">취소</button>
             </div>
         </div>`;
     document.body.appendChild(overlay);
@@ -876,9 +876,9 @@ export function showInsertToChatDialog(promptText, responseText) {
             <div class="sim-dialog-title">기존 챗에 삽입</div>
             <div class="sim-dialog-desc">이 시뮬 응답을 현재 채팅방 끝에 추가합니다.</div>
             <div class="sim-dialog-buttons">
-                <button class="sim-btn" id="sim-insert-response-only">응답만</button>
-                <button class="sim-btn" id="sim-insert-with-request">요청 포함</button>
-                <button class="sim-btn sim-btn-muted" id="sim-insert-cancel">취소</button>
+                <button class="menu_button sim-btn" id="sim-insert-response-only">응답만</button>
+                <button class="menu_button sim-btn" id="sim-insert-with-request">요청 포함</button>
+                <button class="menu_button sim-btn sim-btn-muted" id="sim-insert-cancel">취소</button>
             </div>
         </div>`;
     document.body.appendChild(overlay);
