@@ -143,6 +143,7 @@ export function buildTurns(sim, responseIndex, partCount = Infinity) {
 export function sliceParts(sim, responseIndex, partCount) {
     const key = String(responseIndex);
     return {
+        userAlias: sim.userAlias,
         responses: sim.responses,
         continuations: { [key]: (sim.continuations?.[key] || []).slice(0, partCount) },
         continuationDirections: { [key]: getContinuationDirections(sim, responseIndex).slice(0, partCount) },

@@ -72,9 +72,9 @@ export const getActiveChapterId = () => chaptersApi.activeChapterId(chapterStore
 export const getSimsInChapter = id => chaptersApi.simsInChapter(chapterStore(), id);
 export const getChapterIdOf = sim => chaptersApi.chapterIdOf(sim, getChapters());
 
+/** 보던 챕터는 따로 저장하지 않는다 — 탭 한 번에 채팅 전체를 올리지 않게. 다음 저장 때 같이 실린다. */
 export function setActiveChapter(id) {
     chaptersApi.setActiveChapter(chapterStore(), id);
-    saveChatDebounced();
 }
 
 export function addChapter(name) {
@@ -89,9 +89,34 @@ export function renameChapter(id, name) {
     return ok;
 }
 
-export function deleteChapter(id, opts) {
-    const result = chaptersApi.deleteChapter(chapterStore(), id, opts);
-    if (result.removed) saveSimulations();
+/** 시뮬까지 지울 땐 저장을 확인하고, 안 되면 챕터와 시뮬을 되돌린 뒤 던진다. */
+export async function deleteChapter(id, opts) {
+    const store = chapterStore();
+    const sims = store.simulations;
+    const before = {
+        sims: sims.slice(),
+        chapterIds: sims.map(sim => sim.chapterId),
+        had: Array.isArray(store.chapters),
+        chapters: store.chapters?.slice(),
+        active: store.activeChapterId,
+    };
+    const result = chaptersApi.deleteChapter(store, id, opts);
+    if (!result.removed) return result;
+    if (!opts?.deleteSims) {
+        saveSimulations();
+        return result;
+    }
+    try {
+        await saveSimulationsVerified();
+    } catch (e) {
+        sims.splice(0, sims.length, ...before.sims);
+        before.sims.forEach((sim, i) => {
+            if (before.chapterIds[i] === undefined) delete sim.chapterId; else sim.chapterId = before.chapterIds[i];
+        });
+        if (before.had) store.chapters = before.chapters; else delete store.chapters;
+        if (before.active) store.activeChapterId = before.active; else delete store.activeChapterId;
+        throw e;
+    }
     return result;
 }
 

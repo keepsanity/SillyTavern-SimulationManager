@@ -45,6 +45,7 @@ import {
     showNewChatDialog,
     showPartRevisionDialog,
     stopSimGeneration,
+    refreshSimGeneratingButtons,
 } from '../generation.js';
 import { openLoreEntryDialogForSim } from '../lorebook.js';
 import {
@@ -64,7 +65,6 @@ import {
     selectPartVariant,
     resolveChatAnchor,
 } from '../responseData.js';
-import { refreshSimGeneratingButtons } from '../generation.js';
 
 export function renderDetailView() {
     const container = document.getElementById('sim-content');
@@ -928,7 +928,7 @@ export function getPartText(sim, responseIdx, partIdx) {
     const text = (S.showTranslated && translated) ? translated : original;
     // 대화 턴을 복사하면 유저가 넣은 입력도 같이 간다
     const input = isTalkPart(sim, responseIdx, partIdx) ? getContinuationDirections(sim, responseIdx)[partIdx - 1] : '';
-    return input ? `${userTurnLabel()} ${input}\n\n${text}` : text;
+    return input ? `${userTurnLabel(sim)} ${input}\n\n${text}` : text;
 }
 
 function getAliasSummary(sim) {

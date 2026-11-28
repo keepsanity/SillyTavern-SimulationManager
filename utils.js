@@ -93,7 +93,7 @@ export function getFullResponseText(sim, responseIdx) {
     // 대화 턴이면 유저가 넣은 입력을 답 앞에 끼운다 — 빼면 문맥이 끊긴다.
     const pieces = [base];
     conts.forEach((part, i) => {
-        if (kinds[i] === 'talk' && directions[i]) pieces.push(`${userTurnLabel()} ${directions[i]}`);
+        if (kinds[i] === 'talk' && directions[i]) pieces.push(`${userTurnLabel(sim)} ${directions[i]}`);
         pieces.push(part);
     });
     return pieces.filter(Boolean).reduce((text, part) => {
@@ -102,8 +102,10 @@ export function getFullResponseText(sim, responseIdx) {
     }, '');
 }
 
-/** 대화 턴에서 유저 입력 앞에 붙는 이름표. */
-export function userTurnLabel() {
+/** 대화 턴에서 유저 입력 앞에 붙는 이름표. 시뮬에 {{user}} 별칭이 있으면 그 단어. */
+export function userTurnLabel(sim = null) {
+    const alias = sim?.userAlias?.trim();
+    if (alias) return `[${alias}]`;
     let name = 'User';
     try { name = getContext()?.name1 || name; } catch { /* 코어 없이 도는 테스트 */ }
     return `[${name}]`;

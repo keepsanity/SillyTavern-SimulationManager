@@ -288,8 +288,13 @@ async function handleDeleteChapter() {
         deleteSims = choice === 'purge';
     }
     if (getCurrentChatKey() !== chatKey) return;
-    const result = deleteChapter(chapter.id, { deleteSims });
-    if (result.removed) toastr.success(deleteSims ? `챕터와 시뮬 ${result.deletedSims}개를 삭제했습니다.` : '챕터를 삭제했습니다.', '시뮬 매니저');
+    try {
+        const result = await deleteChapter(chapter.id, { deleteSims });
+        if (result.removed) toastr.success(deleteSims ? `챕터와 시뮬 ${result.deletedSims}개를 삭제했습니다.` : '챕터를 삭제했습니다.', '시뮬 매니저');
+    } catch (e) {
+        console.error('[SimManager] Delete chapter failed:', e);
+        toastr.error(e.message || '삭제 저장에 실패했습니다.', '삭제 실패');
+    }
     if (S.currentView === 'list') renderListView();
 }
 

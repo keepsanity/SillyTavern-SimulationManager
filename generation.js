@@ -550,10 +550,15 @@ export async function handleContinueSimulation(sim, responseIdx, direction = '',
 // 대화 모드: 시뮬 안에서 한 턴씩 주고받기
 // ============================================
 
+/** 유저가 직접 친 대사라 대명사 교체는 걸지 않는다. 매크로와 별칭만 시뮬 설정을 따른다. */
+function resolveTalkInput(sim, text) {
+    return substituteParams(applySwap(text, !!sim.swapCharUser, false, getSimAliases(sim)));
+}
+
 /** 대화 한 턴의 OOC 본문: 원래 요청 + 지금까지의 장면(유저 입력 포함) + 이번 유저 입력. */
 function buildTalkBody(sim, responseIdx, partCount, resolvedTurn) {
-    const resolve = text => substituteParams(applySwap(text, !!sim.swapCharUser, !!sim.swapPronouns, getSimAliases(sim)));
-    const label = userTurnLabel();
+    const resolve = text => resolveTalkInput(sim, text);
+    const label = userTurnLabel(sim);
     const scene = buildTurns(sim, responseIdx, partCount)
         .filter(turn => turn.text)
         .map(turn => (turn.role === 'user' ? `${label} ${resolve(turn.text)}` : turn.text))
@@ -580,7 +585,7 @@ export async function handleTalkTurn(sim, responseIdx, text, { regenerate = fals
     const priorCount = sim.continuations?.[String(responseIdx)]?.length || 0;
     if (regenerate && !priorCount) return false;
 
-    const resolvedTurn = substituteParams(applySwap(text, !!sim.swapCharUser, !!sim.swapPronouns, getSimAliases(sim)));
+    const resolvedTurn = resolveTalkInput(sim, text);
     const label = regenerate ? '대화 재생성' : '대화';
     let ok = false;
 
