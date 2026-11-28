@@ -147,6 +147,8 @@ function offerBranchSimCleanup() {
                     const ask = `이 브랜치의 시뮬 ${now}개를 비웁니다.\n부모 채팅의 기록은 그대로입니다. 계속할까요?`;
                     if (!confirm(ask)) return;   // 취소도 결론이 아니다 — 다시 열면 또 묻는다
                     sims.length = 0;
+                    delete store.chapters;
+                    delete store.activeChapterId;
                     markResolved();
                     saveSimulations();
                     toastr.success(`시뮬 ${now}개를 비웠습니다.`, '시뮬 매니저');

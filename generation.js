@@ -27,6 +27,7 @@ import {
     DEBUG_PREFIX,
     SIM_CONTINUE_INSTRUCTION,
     SIM_CONTINUE_DIRECTED_INSTRUCTION,
+    SIM_TALK_INSTRUCTION,
     SIM_SYSTEM_INSTRUCTION,
     SIM_POSITIONS,
     SIM_DIRECTIVE_KEY,
@@ -38,15 +39,18 @@ import {
     getSimAliases,
     normalizePromptText,
     getFullResponseText,
+    userTurnLabel,
 } from './utils.js';
 import { ensureSettings } from './config.js';
 import { withSimulationPreset as applySimulationPreset } from './preset.js';
-import { appendPartRevision, appendContinuation, appendContinuationRegeneration, makeChatAnchor, setResponseAnchor } from './responseData.js';
+import { appendPartRevision, appendContinuation, appendContinuationRegeneration, makeChatAnchor, setResponseAnchor, buildTurns, sliceParts } from './responseData.js';
 import { withPromptIntercept } from './promptPreview.js';
 import { S } from './state.js';
 import {
     getEffectivePromptText,
     getSimulations,
+    addSim,
+    getChapters,
     saveSimulations,
     getCurrentChatKey,
     saveSimulationsVerified,
@@ -87,6 +91,8 @@ export async function withGenerationPreset(presetName, toggleName, fn) {
         eventSource.removeListener(event_types.CHAT_CHANGED, onChanged);
     }
 }
+
+const GENERATION_BUTTON_IDS = ['sim-continue', 'sim-continue-dir', 'sim-regenerate', 'sim-talk-send'];
 
 export function refreshSimGeneratingButtons() {
     if (!S.simGenerating) return;
@@ -131,7 +137,7 @@ export function enterSimGeneratingMode(activeBtnId) {
     S.simAborted = false;
     S.activeGenerationButton = activeBtnId;
     refreshSimGeneratingButtons();
-    for (const id of ['sim-continue', 'sim-continue-dir', 'sim-regenerate']) {
+    for (const id of GENERATION_BUTTON_IDS) {
         const b = document.getElementById(id);
         if (!b) continue;
         if (id === activeBtnId) {
@@ -155,7 +161,7 @@ export function exitSimGeneratingMode() {
         el.disabled = el.dataset.simDisabledWas === 'true';
         delete el.dataset.simDisabledWas;
     });
-    for (const id of ['sim-continue', 'sim-continue-dir', 'sim-regenerate']) {
+    for (const id of GENERATION_BUTTON_IDS) {
         const el = document.getElementById(id);
         if (!el) continue;
         delete el.dataset.simStop;
@@ -269,6 +275,7 @@ export async function sendSimulation({
     chosenUserAlias = '',
     chosenPresetName = '',
     chosenTogglePresetName = '',
+    chosenChapterId = '',
     ui = true,
     notify = true,
 }) {
@@ -350,7 +357,8 @@ export async function sendSimulation({
         setResponseAnchor(targetSim, 0, anchor);
         targetSim.currentIndex = 0;
         if (!isTemp) {
-            getSimulations().push(targetSim);
+            addSim(targetSim);
+            if (chosenChapterId && getChapters().some(c => c.id === chosenChapterId)) targetSim.chapterId = chosenChapterId;
             if (S.tempSim?.id === sim.id) S.tempSim = null;
             await saveSimulationsVerified();
         }
@@ -505,7 +513,7 @@ export async function handleContinueSimulation(sim, responseIdx, direction = '',
 
     try {
         const fullResponse = regenerate
-            ? getFullResponseText({ responses: sim.responses, continuations: { [key]: priorParts.slice(0, -1) } }, responseIdx)
+            ? getFullResponseText(sliceParts(sim, responseIdx, priorParts.length - 1), responseIdx)
             : getFullResponseText(sim, responseIdx);
         // 이어쓰기: 지시문은 system, ghost/inject 본문은 "원래 요청 + 지금까지의 응답"
         const continueDirective = direction ? SIM_CONTINUE_DIRECTED_INSTRUCTION : SIM_CONTINUE_INSTRUCTION;
@@ -536,6 +544,120 @@ export async function handleContinueSimulation(sim, responseIdx, direction = '',
         exitSimGeneratingMode();
         if (S.currentView === 'detail' && S.currentSimId === sim.id) renderDetailView();
     }
+}
+
+// ============================================
+// 대화 모드: 시뮬 안에서 한 턴씩 주고받기
+// ============================================
+
+/** 대화 한 턴의 OOC 본문: 원래 요청 + 지금까지의 장면(유저 입력 포함) + 이번 유저 입력. */
+function buildTalkBody(sim, responseIdx, partCount, resolvedTurn) {
+    const resolve = text => substituteParams(applySwap(text, !!sim.swapCharUser, !!sim.swapPronouns, getSimAliases(sim)));
+    const label = userTurnLabel();
+    const scene = buildTurns(sim, responseIdx, partCount)
+        .filter(turn => turn.text)
+        .map(turn => (turn.role === 'user' ? `${label} ${resolve(turn.text)}` : turn.text))
+        .join('\n\n');
+    const request = substituteParams(getEffectivePromptText(sim));
+    return `<original_request>\n${request}\n</original_request>\n\n<scene_so_far>\n${scene}\n</scene_so_far>\n\n<user_turn>\n${resolvedTurn}\n</user_turn>`;
+}
+
+/**
+ * 유저 입력 한 턴을 보내고 답을 받아 그 뒤에 붙인다. 입력은 답과 한 쌍으로 저장된다.
+ * @param {string} text 유저가 친 원문
+ * @param {object} [opts]
+ * @param {boolean} [opts.regenerate=false] 마지막 턴을 이 입력으로 다시 뽑아 그 파트의 새 버전으로 추가
+ * @returns {Promise<boolean>} 답을 받아 저장했는지
+ */
+export async function handleTalkTurn(sim, responseIdx, text, { regenerate = false } = {}) {
+    if (S.simGenerating || S.isTranslating || isGenerating()) return false;
+    text = String(text || '').trim();
+    if (!text) return false;
+    if (!sim.responses[responseIdx]) {
+        toastr.warning('대화를 이어갈 응답이 없습니다.', '시뮬 매니저');
+        return false;
+    }
+    const priorCount = sim.continuations?.[String(responseIdx)]?.length || 0;
+    if (regenerate && !priorCount) return false;
+
+    const resolvedTurn = substituteParams(applySwap(text, !!sim.swapCharUser, !!sim.swapPronouns, getSimAliases(sim)));
+    const label = regenerate ? '대화 재생성' : '대화';
+    let ok = false;
+
+    S.talkPending = { simId: sim.id, responseIdx, text, regenerate };
+    S.talkScroll = 'end';
+    delete S.talkDrafts[sim.id];
+    enterSimGeneratingMode('sim-talk-send');
+    if (S.currentView === 'detail' && S.currentSimId === sim.id) renderDetailView();
+
+    try {
+        const body = buildTalkBody(sim, responseIdx, regenerate ? priorCount - 1 : priorCount, resolvedTurn);
+        const rawResponse = await withGenerationPreset(sim.presetName, sim.togglePresetName, () =>
+            withSimIntercept(
+                { kind: label, position: sim.injectPosition },
+                () => runSimGeneration(SIM_TALK_INSTRUCTION, body, sim.injectPosition))
+        );
+        const liveSims = getSimulations();
+        const target = (S.tempSim && S.tempSim.id === sim.id) ? S.tempSim : liveSims.find(s => s.id === sim.id) || sim;
+        if (regenerate) appendContinuationRegeneration(target, responseIdx, rawResponse, text);
+        else appendContinuation(target, responseIdx, rawResponse, text, 'talk');
+
+        if (!S.tempSim || S.tempSim.id !== target.id) await saveSimulationsVerified();
+        S.talkScroll = 'reply';
+        ok = true;
+    } catch (err) {
+        // 입력은 날리지 않는다 — 입력창에 되돌려 놓는다.
+        if (!regenerate) S.talkDrafts[sim.id] = text;
+        S.talkScroll = null;
+        if (S.simAborted) {
+            toastr.info(`${label}${regenerate ? '을' : '를'} 취소했습니다.`, '시뮬 매니저');
+        } else {
+            console.error(DEBUG_PREFIX, 'Talk turn failed:', err);
+            toastr.error(`${label}에 실패했습니다. 입력은 그대로 남겨 두었습니다.`, '시뮬 매니저');
+        }
+    } finally {
+        S.talkPending = null;
+        exitSimGeneratingMode();
+        if (S.currentView === 'detail' && S.currentSimId === sim.id) renderDetailView();
+    }
+    return ok;
+}
+
+/** 마지막 대화 턴의 입력을 고쳐서 다시 뽑는다. */
+export function showTalkRetryDialog(sim, responseIdx, initial = '') {
+    if (S.simGenerating || S.isTranslating || isGenerating()) return;
+    const sourceChatKey = getCurrentChatKey();
+
+    const overlay = document.createElement('div');
+    overlay.className = 'sim-dialog-overlay';
+    overlay.innerHTML = `
+        <div class="sim-dialog-box">
+            <div class="sim-dialog-title"><i class="fa-solid fa-rotate-right"></i> 이 턴 재생성</div>
+            <p class="sim-dialog-note">입력을 고쳐서 다시 받을 수 있습니다. 지금 답은 이전 버전으로 남습니다.</p>
+            <textarea id="sim-talk-retry-input" class="text_pole sim-revision-textarea"></textarea>
+            <div class="sim-dialog-buttons">
+                <button class="menu_button sim-btn" id="sim-talk-retry-cancel">취소</button>
+                <button class="menu_button sim-btn sim-btn-primary" id="sim-talk-retry-send"><i class="fa-solid fa-rotate-right"></i> 재생성</button>
+            </div>
+        </div>`;
+    document.body.appendChild(overlay);
+
+    const textarea = overlay.querySelector('#sim-talk-retry-input');
+    textarea.value = initial;
+    overlay.querySelector('#sim-talk-retry-cancel').addEventListener('click', () => overlay.remove());
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+    overlay.querySelector('#sim-talk-retry-send').addEventListener('click', () => {
+        if (S.simGenerating || S.isTranslating || isGenerating()) return;
+        if (sourceChatKey !== getCurrentChatKey()) {
+            overlay.remove();
+            toastr.warning('채팅방이 변경되었습니다. 원래 채팅방에서 다시 시도해주세요.');
+            return;
+        }
+        const text = textarea.value.trim();
+        if (!text) { toastr.warning('입력을 적어주세요.'); return; }
+        overlay.remove();
+        handleTalkTurn(sim, responseIdx, text, { regenerate: true });
+    });
 }
 
 /**
@@ -796,7 +918,9 @@ export function showNewChatDialog(promptText, responseText) {
     overlay.innerHTML = `
         <div class="sim-dialog-box">
             <div class="sim-dialog-title">새 챗 시작</div>
-            <div class="sim-dialog-desc">이 시뮬 응답을 그리팅으로 새 챗을 시작합니다.</div>
+            <div class="sim-dialog-desc">${Array.isArray(responseText) && responseText.length > 1
+                ? `첫 응답을 그리팅으로 새 챗을 시작하고, 대화 ${responseText.length}턴을 메시지로 하나씩 잇습니다.`
+                : '이 시뮬 응답을 그리팅으로 새 챗을 시작합니다.'}</div>
             <div class="sim-dialog-buttons">
                 <button class="menu_button sim-btn" id="sim-newchat-response-only">응답만</button>
                 <button class="menu_button sim-btn" id="sim-newchat-with-request">요청 포함</button>
@@ -817,51 +941,58 @@ export function showNewChatDialog(promptText, responseText) {
     overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
 }
 
-export async function startNewChatWithGreeting(promptText, responseText) {
+/** 문자열 하나(예전 방식)든 턴 배열이든 턴 배열로 맞춘다. */
+function toTurns(response) {
+    const turns = typeof response === 'string' ? [{ role: 'assistant', text: response }] : (response || []);
+    return turns.filter(turn => turn?.text);
+}
+
+function turnToMessage(turn, context) {
+    const isUser = turn.role === 'user';
+    return {
+        name: isUser ? context.name1 : context.name2,
+        is_user: isUser,
+        is_system: false,
+        send_date: new Date().toISOString(),
+        mes: turn.text,
+        extra: {},
+    };
+}
+
+/**
+ * 시뮬 내용으로 새 챗을 시작한다. 대화 턴이 있으면 턴마다 메시지 하나씩 들어간다.
+ * @param {string|null} promptText 맨 앞에 유저 메시지로 넣을 시뮬 요청 (없으면 응답부터)
+ * @param {string|Array<{role: string, text: string}>} response
+ */
+export async function startNewChatWithGreeting(promptText, response) {
     try {
+        const turns = toTurns(response);
+        if (!turns.length) return;
         await doNewChat();
         const context = getContext();
 
-        // 요청 포함 시: 유저 메시지 먼저 추가
         if (promptText) {
-            // 기존 그리팅(chat[0]) 제거
+            // 요청 포함: 기존 그리팅을 치우고 요청부터 쌓는다
             if (chat.length > 0) chat.splice(0, chat.length);
-            chat.push({
-                name: context.name1,
-                is_user: true,
-                is_system: false,
-                send_date: new Date().toISOString(),
-                mes: promptText,
-                extra: {},
-            });
-            chat.push({
-                name: context.name2,
-                is_user: false,
-                is_system: false,
-                send_date: new Date().toISOString(),
-                mes: responseText,
-                extra: {},
-            });
+            chat.push(turnToMessage({ role: 'user', text: promptText }, context));
+            for (const turn of turns) chat.push(turnToMessage(turn, context));
         } else {
-            // 응답만: 그리팅을 시뮬 응답으로 교체
+            // 응답만: 그리팅 자리에 첫 응답을 넣고 나머지 턴을 잇는다
+            const [first, ...rest] = turns;
             if (chat.length > 0) {
-                chat[0].mes = responseText;
-                chat[0].swipes = [responseText];
+                chat[0].mes = first.text;
+                chat[0].swipes = [first.text];
                 chat[0].swipe_id = 0;
             } else {
-                chat.push({
-                    name: context.name2,
-                    is_user: false,
-                    is_system: false,
-                    send_date: new Date().toISOString(),
-                    mes: responseText,
-                    extra: {},
-                });
+                chat.push(turnToMessage(first, context));
             }
+            for (const turn of rest) chat.push(turnToMessage(turn, context));
         }
         await saveChatConditional();
         await printMessages();
-        toastr.success('시뮬 응답으로 새 챗이 생성되었습니다.', '시뮬 매니저');
+        toastr.success(turns.length > 1
+            ? `시뮬 대화 ${turns.length}턴으로 새 챗이 생성되었습니다.`
+            : '시뮬 응답으로 새 챗이 생성되었습니다.', '시뮬 매니저');
     } catch (err) {
         console.error(DEBUG_PREFIX, 'Failed to create new chat:', err);
         toastr.error('새 챗 생성에 실패했습니다.', '시뮬 매니저');
@@ -874,7 +1005,9 @@ export function showInsertToChatDialog(promptText, responseText) {
     overlay.innerHTML = `
         <div class="sim-dialog-box">
             <div class="sim-dialog-title">기존 챗에 삽입</div>
-            <div class="sim-dialog-desc">이 시뮬 응답을 현재 채팅방 끝에 추가합니다.</div>
+            <div class="sim-dialog-desc">${Array.isArray(responseText) && responseText.length > 1
+                ? `대화 ${responseText.length}턴을 현재 채팅방 끝에 메시지로 하나씩 추가합니다.`
+                : '이 시뮬 응답을 현재 채팅방 끝에 추가합니다.'}</div>
             <div class="sim-dialog-buttons">
                 <button class="menu_button sim-btn" id="sim-insert-response-only">응답만</button>
                 <button class="menu_button sim-btn" id="sim-insert-with-request">요청 포함</button>
@@ -895,36 +1028,29 @@ export function showInsertToChatDialog(promptText, responseText) {
     overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
 }
 
-export async function insertSimIntoCurrentChat(promptText, responseText) {
+/**
+ * 시뮬 내용을 현재 채팅 끝에 붙인다. 대화 턴이 있으면 턴마다 메시지 하나씩 들어간다.
+ * @param {string|null} promptText 맨 앞에 유저 메시지로 넣을 시뮬 요청
+ * @param {string|Array<{role: string, text: string}>} response
+ */
+export async function insertSimIntoCurrentChat(promptText, response) {
     try {
-        const context = getContext();
+        const turns = toTurns(response);
+        if (!turns.length) return;
+        if (promptText) turns.unshift({ role: 'user', text: promptText });
+        if (turns.length > 2 && !confirm(`메시지 ${turns.length}개가 현재 채팅 끝에 추가됩니다. 계속할까요?`)) return;
 
-        if (promptText) {
-            const userMsg = {
-                name: context.name1,
-                is_user: true,
-                is_system: false,
-                send_date: new Date().toISOString(),
-                mes: promptText,
-                extra: {},
-            };
-            chat.push(userMsg);
-            addOneMessage(userMsg);
+        const context = getContext();
+        for (const turn of turns) {
+            const message = turnToMessage(turn, context);
+            chat.push(message);
+            addOneMessage(message);
         }
 
-        const charMsg = {
-            name: context.name2,
-            is_user: false,
-            is_system: false,
-            send_date: new Date().toISOString(),
-            mes: responseText,
-            extra: {},
-        };
-        chat.push(charMsg);
-        addOneMessage(charMsg);
-
         await saveChatConditional();
-        toastr.success('시뮬 응답이 현재 챗에 삽입되었습니다.', '시뮬 매니저');
+        toastr.success(turns.length > 2
+            ? `메시지 ${turns.length}개를 현재 챗에 삽입했습니다.`
+            : '시뮬 응답이 현재 챗에 삽입되었습니다.', '시뮬 매니저');
     } catch (err) {
         console.error(DEBUG_PREFIX, 'Failed to insert into chat:', err);
         toastr.error('기존 챗 삽입에 실패했습니다.', '시뮬 매니저');

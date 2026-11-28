@@ -12,9 +12,9 @@ import {
     normalizeSimPosition,
     escapeHtml,
     normalizePromptText,
-    getFullResponseText,
     copyTextToClipboard,
     renderResponseText,
+    userTurnLabel,
 } from '../utils.js';
 import { ensureSettings } from '../config.js';
 import {
@@ -30,11 +30,17 @@ import {
     saveSimulations,
     saveSimulationsVerified,
     getCurrentChatKey,
+    getChapters,
+    getChapterIdOf,
+    moveSimToChapter,
 } from '../store.js';
+import { askChoice } from '../dialogs.js';
 import {
     handleContinueSimulation,
     showDirectedContinueDialog,
     handleRegenerateSimulation,
+    handleTalkTurn,
+    showTalkRetryDialog,
     showInsertToChatDialog,
     showNewChatDialog,
     showPartRevisionDialog,
@@ -52,6 +58,8 @@ import {
     deleteContinuation,
     appendPartRevision,
     getContinuationDirections,
+    isTalkPart,
+    buildTurns,
     getPartVariantInfo,
     selectPartVariant,
     resolveChatAnchor,
@@ -229,18 +237,30 @@ export function renderDetailView() {
     const footer = document.getElementById('sim-footer');
     if (footer) {
         footer.classList.remove('hidden');
+        const talkOn = !!sim.talkMode && responseCount > 0;
+        const retrySave = S.unsavedChatKey === getCurrentChatKey() ? '<button class="menu_button sim-btn" id="sim-retry-save">저장 재시도</button>' : '';
+        const driftNote = talkOn ? talkDriftNote(sim, currentIdx) : '';
         footer.innerHTML = `
-        <div class="sim-detail-actions">
+        ${driftNote ? `<div class="sim-talk-note"><i class="fa-solid fa-circle-info"></i> ${driftNote}</div>` : ''}
+        <div class="sim-detail-actions${talkOn ? ' sim-talk-bar' : ''}">
             <div class="sim-more-wrap">
                 <button class="menu_button sim-more-btn" id="sim-detail-more" aria-label="이 시뮬 관리"><i class="fa-solid fa-ellipsis-vertical"></i></button>
                 <div class="sim-more-menu sim-more-menu-up hidden" id="sim-detail-more-menu">
+                    ${talkOn ? `<button class="sim-more-item" id="sim-talk-off"><i class="fa-solid fa-comment-slash"></i> 대화 모드 끄기</button>` : ''}
+                    ${getChapters().length > 1 && !(S.tempSim && S.tempSim.id === sim.id) ? `<button class="sim-more-item" id="sim-move-chapter"><i class="fa-solid fa-folder-open"></i> 다른 챕터로 옮기기</button>` : ''}
                     <button class="sim-more-item sim-more-item-danger" id="sim-delete-sim"><i class="fa-solid fa-trash"></i> 시뮬 삭제</button>
                 </div>
             </div>
-            ${S.unsavedChatKey === getCurrentChatKey() ? '<button class="menu_button sim-btn" id="sim-retry-save">저장 재시도</button>' : ''}
+            ${retrySave}
+            ${talkOn ? `
+            <textarea class="text_pole sim-talk-input" id="sim-talk-input" rows="1" placeholder="말이나 행동을 입력하세요" aria-label="대화 입력"></textarea>
+            <button class="menu_button sim-btn sim-btn-primary sim-talk-send" id="sim-talk-send" aria-label="보내기"><i class="fa-solid fa-paper-plane"></i></button>
+            ` : `
             ${responseCount > 0 ? `<button class="menu_button sim-btn" id="sim-continue"><i class="fa-solid fa-forward"></i> 이어쓰기</button>` : ''}
             ${responseCount > 0 ? `<button class="menu_button sim-btn" id="sim-continue-dir"><i class="fa-solid fa-signs-post"></i> OOC</button>` : ''}
+            ${responseCount > 0 ? `<button class="menu_button sim-btn" id="sim-talk-on"><i class="fa-solid fa-comments"></i> 대화</button>` : ''}
             <button class="menu_button sim-btn sim-btn-primary" id="sim-regenerate"><i class="fa-solid fa-rotate-right"></i> 재생성</button>
+            `}
         </div>`;
     }
 
@@ -464,16 +484,16 @@ export function renderDetailView() {
 
     // 새 챗으로 시작
     document.getElementById('sim-new-chat-btn')?.addEventListener('click', async () => {
-        const responseText = getFullResponseText(sim, sim.currentIndex || 0);
-        if (!responseText) return;
-        showNewChatDialog(sim.promptText, responseText);
+        const turns = buildTurns(sim, sim.currentIndex || 0);
+        if (!turns[0].text) return;
+        showNewChatDialog(sim.promptText, turns);
     });
 
     // 기존 챗에 삽입
     document.getElementById('sim-insert-chat-btn')?.addEventListener('click', async () => {
-        const responseText = getFullResponseText(sim, sim.currentIndex || 0);
-        if (!responseText) return;
-        showInsertToChatDialog(sim.promptText, responseText);
+        const turns = buildTurns(sim, sim.currentIndex || 0);
+        if (!turns[0].text) return;
+        showInsertToChatDialog(sim.promptText, turns);
     });
 
     // 로어북 엔트리로 저장
@@ -529,7 +549,8 @@ export function renderDetailView() {
                 case 'part-regenerate': {
                     const direction = getContinuationDirections(sim, currentIdx)[partIdx - 1] || '';
                     S.editingPartIdx = null;
-                    if (direction) showDirectedContinueDialog(sim, currentIdx, { regenerate: true, initial: direction });
+                    if (isTalkPart(sim, currentIdx, partIdx)) showTalkRetryDialog(sim, currentIdx, direction);
+                    else if (direction) showDirectedContinueDialog(sim, currentIdx, { regenerate: true, initial: direction });
                     else handleContinueSimulation(sim, currentIdx, '', { regenerate: true });
                     break;
                 }
@@ -555,7 +576,9 @@ export function renderDetailView() {
                     break;
                 case 'part-delete': {
                     if (partIdx === 0) return; // base는 삭제 불가
-                    if (!confirm('이 이어쓰기 파트를 삭제하시겠습니까?')) return;
+                    if (!confirm(isTalkPart(sim, currentIdx, partIdx)
+                        ? '이 대화 턴(내 입력과 답)을 삭제하시겠습니까?'
+                        : '이 이어쓰기 파트를 삭제하시겠습니까?')) return;
                     deleteContinuation(sim, currentIdx, partIdx);
                     saveSimulations();
                     renderDetailView();
@@ -602,6 +625,20 @@ export function renderDetailView() {
         handleRegenerateSimulation(sim);
     });
 
+    document.getElementById('sim-move-chapter')?.addEventListener('click', async () => {
+        if (S.simGenerating || S.isTranslating) return;
+        const chatKey = getCurrentChatKey();
+        const here = getChapterIdOf(sim);
+        const target = await askChoice({
+            title: '다른 챕터로 옮기기',
+            choices: getChapters().filter(c => c.id !== here).map(c => ({ label: c.name, value: c.id })),
+        });
+        if (!target || getCurrentChatKey() !== chatKey) return;
+        if (moveSimToChapter(sim, target)) {
+            toastr.success(`'${getChapters().find(c => c.id === target)?.name}'(으)로 옮겼습니다.`, '시뮬 매니저');
+        }
+    });
+
     document.getElementById('sim-delete-sim')?.addEventListener('click', () => {
         if (S.simGenerating || S.isTranslating) return;
         if (confirm('이 시뮬레이션을 삭제하시겠습니까?')) {
@@ -622,8 +659,64 @@ export function renderDetailView() {
         }
     });
 
+    // ===== 대화 모드 =====
+    const setTalkMode = (on) => {
+        if (S.simGenerating || S.isTranslating) return;
+        if (on) sim.talkMode = true; else delete sim.talkMode;
+        saveSimIfNotTemp();
+        if (on) S.talkScroll = 'end';
+        renderDetailView();
+    };
+    document.getElementById('sim-talk-on')?.addEventListener('click', () => setTalkMode(true));
+    document.getElementById('sim-talk-off')?.addEventListener('click', () => setTalkMode(false));
+
+    const talkInput = document.getElementById('sim-talk-input');
+    if (talkInput) {
+        const fit = () => {
+            talkInput.style.height = 'auto';
+            talkInput.style.height = `${Math.min(talkInput.scrollHeight, 140)}px`;
+        };
+        talkInput.value = S.talkDrafts[sim.id] || '';
+        fit();
+        talkInput.addEventListener('input', () => {
+            if (talkInput.value) S.talkDrafts[sim.id] = talkInput.value; else delete S.talkDrafts[sim.id];
+            fit();
+        });
+        const send = () => {
+            const text = talkInput.value.trim();
+            if (text) handleTalkTurn(sim, sim.currentIndex || 0, text);
+        };
+        document.getElementById('sim-talk-send')?.addEventListener('click', (e) => {
+            if (e.currentTarget.dataset.simStop === '1') { stopSimGeneration(); return; }
+            send();
+        });
+        // 폰에서는 Enter 가 줄바꿈이다. 보내기는 버튼이나 Ctrl+Enter.
+        talkInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); }
+        });
+    }
+
+    if (S.talkScroll) {
+        const mode = S.talkScroll;
+        if (!S.talkPending) S.talkScroll = null;
+        if (mode === 'reply') {
+            const partEls = container.querySelectorAll('.sim-response-part');
+            partEls[partEls.length - 1]?.scrollIntoView({ block: 'start' });
+        } else {
+            container.scrollTop = container.scrollHeight;
+        }
+    }
+
     refreshSimGeneratingButtons();
 
+}
+
+/** 이 답변을 받은 뒤로 메인 채팅이 더 진행됐으면 한 줄로 알려 준다. */
+function talkDriftNote(sim, responseIdx) {
+    const found = resolveChatAnchor(chat, sim.responseAnchors?.[String(responseIdx)]);
+    if (!found) return '';
+    const ahead = chat.length - 1 - found.index;
+    return ahead > 0 ? `이 답변 뒤로 메인 채팅이 ${ahead}개 더 진행됐습니다. 대화는 지금 채팅을 기준으로 이어집니다.` : '';
 }
 
 let detailGuard;
@@ -799,11 +892,28 @@ export function renderResponseParts(sim, responseIdx, currentEditPart = null, is
             ${tools}
         </div>`;
 
-        return `<div class="sim-response-part" data-part-idx="${partIdx}">
+        // 대화 턴: 유저가 넣은 입력은 답 위에 항상 보인다
+        const talk = isTalkPart(sim, responseIdx, partIdx);
+        const userBubble = talk
+            ? `<div class="sim-talk-user">${escapeHtml(getContinuationDirections(sim, responseIdx)[partIdx - 1] || '')}</div>`
+            : '';
+
+        return `<div class="sim-response-part${talk ? ' sim-talk-turn' : ''}" data-part-idx="${partIdx}">
+            ${userBubble}
             ${head}
             <div class="sim-response-part-text">${renderResponseText(displayText)}</div>
         </div>`;
-    }).join('');
+    }).join('') + renderTalkPending(sim, responseIdx, isGlobal);
+}
+
+/** 보내 놓고 답을 기다리는 입력. 답이 오면 파트로 바뀐다. */
+function renderTalkPending(sim, responseIdx, isGlobal) {
+    const pending = S.talkPending;
+    if (isGlobal || !pending || pending.simId !== sim.id || pending.responseIdx !== responseIdx) return '';
+    return `<div class="sim-talk-waiting">
+        ${pending.regenerate ? '' : `<div class="sim-talk-user">${escapeHtml(pending.text)}</div>`}
+        <div class="sim-talk-wait"><i class="fa-solid fa-ellipsis fa-fade"></i></div>
+    </div>`;
 }
 
 /**
@@ -815,7 +925,10 @@ export function getPartText(sim, responseIdx, partIdx) {
     const parts = [base, ...conts];
     const original = parts[partIdx] || '';
     const translated = sim.partTranslations?.[String(responseIdx)]?.[String(partIdx)];
-    return (S.showTranslated && translated) ? translated : original;
+    const text = (S.showTranslated && translated) ? translated : original;
+    // 대화 턴을 복사하면 유저가 넣은 입력도 같이 간다
+    const input = isTalkPart(sim, responseIdx, partIdx) ? getContinuationDirections(sim, responseIdx)[partIdx - 1] : '';
+    return input ? `${userTurnLabel()} ${input}\n\n${text}` : text;
 }
 
 function getAliasSummary(sim) {

@@ -12,7 +12,7 @@ function removeIndexed(map, index) {
 export function deleteResponse(sim, index) {
     if (!Number.isInteger(index) || index < 0 || index >= sim.responses.length) return;
     sim.responses.splice(index, 1);
-    for (const field of ['continuations', 'continuationDirections', 'partVariants', 'responseAnchors', 'translations', 'partTranslations']) {
+    for (const field of ['continuations', 'continuationDirections', 'continuationKinds', 'partVariants', 'responseAnchors', 'translations', 'partTranslations']) {
         if (sim[field]) sim[field] = removeIndexed(sim[field], index);
     }
     sim.currentIndex = Math.max(0, Math.min(index, sim.responses.length - 1));
@@ -23,11 +23,14 @@ export function deleteContinuation(sim, responseIndex, partIndex) {
     const parts = sim.continuations?.[key];
     if (!Number.isInteger(partIndex) || partIndex < 1 || !parts || partIndex > parts.length) return;
     const directions = getContinuationDirections(sim, responseIndex);
+    const kinds = getContinuationKinds(sim, responseIndex);
     const variants = getPartVariants(sim, responseIndex);
     parts.splice(partIndex - 1, 1);
     directions.splice(partIndex - 1, 1);
+    kinds.splice(partIndex - 1, 1);
     variants.splice(partIndex - 1, 1);
     setContinuationDirections(sim, responseIndex, directions);
+    setContinuationKinds(sim, responseIndex, kinds);
     setPartVariants(sim, responseIndex, variants);
     if (sim.partTranslations?.[key]) sim.partTranslations[key] = removeIndexed(sim.partTranslations[key], partIndex);
     if (sim.translations) delete sim.translations[key];
@@ -48,6 +51,7 @@ export function appendPartRevision(sim, responseIndex, partIndex, text) {
         return responseIndex;
     }
     const variants = JSON.parse(JSON.stringify(getPartVariants(sim, responseIndex)));
+    const kinds = getContinuationKinds(sim, responseIndex);
     const next = sim.responses.length;
     sim.responses.push(text);
     if (parts.length) {
@@ -55,6 +59,7 @@ export function appendPartRevision(sim, responseIndex, partIndex, text) {
         sim.continuations[String(next)] = parts;
     }
     setContinuationDirections(sim, next, directions);
+    setContinuationKinds(sim, next, kinds);
     setPartVariants(sim, next, variants);
     setResponseAnchor(sim, next, sim.responseAnchors?.[oldKey]);
     const translations = { ...(sim.partTranslations?.[oldKey] || {}) };
@@ -85,13 +90,75 @@ function setContinuationDirections(sim, responseIndex, directions) {
     }
 }
 
-export function appendContinuation(sim, responseIndex, text, direction = '') {
+/**
+ * Kinds are stored parallel to continuations. '' is a continuation (its direction, if any, is a steering note);
+ * 'talk' is a conversation turn (its direction is what the user said in the scene).
+ */
+export function getContinuationKinds(sim, responseIndex) {
+    const key = String(responseIndex);
+    const count = sim.continuations?.[key]?.length || 0;
+    const stored = sim.continuationKinds?.[key] || [];
+    return Array.from({ length: count }, (_, i) => stored[i] || '');
+}
+
+function setContinuationKinds(sim, responseIndex, kinds) {
+    const key = String(responseIndex);
+    if (kinds.some(Boolean)) {
+        sim.continuationKinds ||= {};
+        sim.continuationKinds[key] = kinds;
+    } else if (sim.continuationKinds) {
+        delete sim.continuationKinds[key];
+    }
+}
+
+export function isTalkPart(sim, responseIndex, partIndex) {
+    return partIndex > 0 && getContinuationKinds(sim, responseIndex)[partIndex - 1] === 'talk';
+}
+
+/**
+ * The response as alternating turns. Plain continuations extend the assistant turn before them;
+ * a talk part contributes the user's input and then a new assistant turn.
+ * @param {number} [partCount] how many continuation parts to include (default: all)
+ * @returns {Array<{role: 'assistant'|'user', text: string}>}
+ */
+export function buildTurns(sim, responseIndex, partCount = Infinity) {
+    const key = String(responseIndex);
+    const parts = (sim.continuations?.[key] || []).slice(0, partCount);
+    const kinds = getContinuationKinds(sim, responseIndex);
+    const directions = getContinuationDirections(sim, responseIndex);
+    const join = (text, part) => (!text ? part : text + (/\s$/.test(text) || /^\s/.test(part) ? '' : '\n\n') + part);
+    const turns = [{ role: 'assistant', text: sim.responses?.[responseIndex] || '' }];
+    parts.forEach((part, i) => {
+        if (kinds[i] === 'talk') {
+            turns.push({ role: 'user', text: directions[i] || '' }, { role: 'assistant', text: part || '' });
+        } else if (part) {
+            const last = turns[turns.length - 1];
+            last.text = join(last.text, part);
+        }
+    });
+    return turns;
+}
+
+/** A view of the sim holding only the first `partCount` continuation parts of one response. */
+export function sliceParts(sim, responseIndex, partCount) {
+    const key = String(responseIndex);
+    return {
+        responses: sim.responses,
+        continuations: { [key]: (sim.continuations?.[key] || []).slice(0, partCount) },
+        continuationDirections: { [key]: getContinuationDirections(sim, responseIndex).slice(0, partCount) },
+        continuationKinds: { [key]: getContinuationKinds(sim, responseIndex).slice(0, partCount) },
+    };
+}
+
+export function appendContinuation(sim, responseIndex, text, direction = '', kind = '') {
     const key = String(responseIndex);
     const directions = getContinuationDirections(sim, responseIndex);
+    const kinds = getContinuationKinds(sim, responseIndex);
     sim.continuations ||= {};
     if (!Array.isArray(sim.continuations[key])) sim.continuations[key] = [];
     sim.continuations[key].push(text);
     setContinuationDirections(sim, responseIndex, [...directions, direction]);
+    setContinuationKinds(sim, responseIndex, [...kinds, kind]);
     if (sim.translations) delete sim.translations[key];
 }
 

@@ -33,7 +33,16 @@ import {
     readBackupFile,
     importSimsIntoCurrentChat,
     deleteAllSimsInCurrentChat,
+    deleteSimsInChapter,
+    getChapters,
+    getActiveChapterId,
+    setActiveChapter,
+    getSimsInChapter,
+    addChapter,
+    renameChapter,
+    deleteChapter,
 } from '../store.js';
+import { askText, askChoice } from '../dialogs.js';
 import { handleSendSimulation } from '../generation.js';
 import { setupMultiSendDrawer } from '../multiSend.js';
 import {
@@ -43,10 +52,13 @@ import {
 import { renderDetailView } from './detail.js';
 
 export function renderListView() {
-    const sims = getSimulations();
     const container = document.getElementById('sim-content');
     if (!container) return;
     maybeResetContentScroll('list');
+    const chapters = getChapters();
+    const activeChapter = chapters.find(c => c.id === getActiveChapterId());
+    const sims = getSimsInChapter(activeChapter.id);
+    const multiChapter = chapters.length > 1;
 
     let html = `<div class="sim-list-view">`;
     html += `
@@ -57,14 +69,24 @@ export function renderListView() {
             <div class="sim-more-menu hidden" id="sim-list-more-menu">
                 <button class="sim-more-item" data-action="export"><i class="fa-solid fa-download"></i> 이 방 백업</button>
                 <button class="sim-more-item" data-action="import"><i class="fa-solid fa-file-import"></i> 가져오기</button>
-                <button class="sim-more-item sim-more-item-danger" data-action="delete-all"><i class="fa-solid fa-trash"></i> 전체 삭제</button>
+                <button class="sim-more-item" data-action="chapter-rename"><i class="fa-solid fa-pen"></i> 챕터 이름 바꾸기</button>
+                ${multiChapter ? `<button class="sim-more-item sim-more-item-danger" data-action="chapter-delete"><i class="fa-solid fa-folder-minus"></i> 이 챕터 삭제</button>` : ''}
+                ${multiChapter ? `<button class="sim-more-item sim-more-item-danger" data-action="delete-chapter-sims"><i class="fa-solid fa-trash"></i> 이 챕터 시뮬 삭제</button>` : ''}
+                <button class="sim-more-item sim-more-item-danger" data-action="delete-all"><i class="fa-solid fa-trash"></i> ${multiChapter ? '방 전체 시뮬 삭제' : '전체 삭제'}</button>
             </div>
             <input type="file" id="sim-list-import-file" accept=".json,.zip,application/json,application/zip" style="display:none" />
         </div>
+    </div>
+    <div class="sim-chapter-row">
+        ${multiChapter
+        ? `<select class="text_pole sim-saved-prompts-select sim-chapter-select" id="sim-chapter-select" aria-label="챕터">${chapters.map(c =>
+            `<option value="${escapeHtml(c.id)}"${c.id === activeChapter.id ? ' selected' : ''}>${escapeHtml(c.name)} (${getSimsInChapter(c.id).length})</option>`).join('')}</select>`
+        : `<span class="sim-chapter-name"><i class="fa-solid fa-bookmark"></i> ${escapeHtml(activeChapter.name)}</span>`}
+        <button class="menu_button sim-btn" id="sim-chapter-add"><i class="fa-solid fa-plus"></i> 챕터</button>
     </div>`;
 
     if (sims.length === 0) {
-        html += `<div class="sim-empty"><i class="fa-solid fa-flask sim-empty-icon"></i>아직 시뮬레이션이 없습니다.<br>위 버튼을 눌러 새로 만들어보세요.</div>`;
+        html += `<div class="sim-empty"><i class="fa-solid fa-flask sim-empty-icon"></i>${multiChapter ? '이 챕터에는 아직 시뮬레이션이 없습니다.' : '아직 시뮬레이션이 없습니다.'}<br>위 버튼을 눌러 새로 만들어보세요.</div>`;
     } else {
         ensureSettings();
         const savedPrompts = getSavedPrompts();
@@ -96,6 +118,25 @@ export function renderListView() {
     if (footer) { footer.innerHTML = ''; footer.classList.add('hidden'); }
 
     setupListMoreMenu(container);
+
+    document.getElementById('sim-chapter-select')?.addEventListener('change', (e) => {
+        setActiveChapter(e.target.value);
+        renderListView();
+    });
+
+    document.getElementById('sim-chapter-add')?.addEventListener('click', async () => {
+        if (S.simGenerating) return;
+        const chatKey = getCurrentChatKey();
+        const name = await askText({
+            title: '새 챕터',
+            desc: '지금부터 만드는 시뮬은 새 챕터에 들어갑니다.',
+            placeholder: `${chapters.length + 1}챕터`,
+            okLabel: '추가',
+        });
+        if (name === null || getCurrentChatKey() !== chatKey) return;
+        addChapter(name);
+        if (S.currentView === 'list') renderListView();
+    });
 
     document.getElementById('sim-go-create')?.addEventListener('click', () => {
         if (S.simGenerating) return;
@@ -145,6 +186,9 @@ function setupListMoreMenu(container) {
             if (action === 'export') handleExportRoom();
             else if (action === 'import') fileInput.click();
             else if (action === 'delete-all') await handleDeleteAllRoom();
+            else if (action === 'delete-chapter-sims') await handleDeleteChapterSims();
+            else if (action === 'chapter-rename') await handleRenameChapter();
+            else if (action === 'chapter-delete') await handleDeleteChapter();
         });
     });
 
@@ -169,7 +213,7 @@ async function handleImportRoom(file) {
         const room = rooms.length === 1 ? rooms[0] : await pickBackupRoom(rooms, chatKey);
         if (!room) return;
         if (getCurrentChatKey() !== chatKey) throw new Error('채팅방이 바뀌어 가져오기를 중단했습니다.');
-        const { added, skipped } = await importSimsIntoCurrentChat(room.simulations);
+        const { added, skipped } = await importSimsIntoCurrentChat(room.simulations, room.chapters);
         if (added === 0) toastr.info(`이미 있는 시뮬 ${skipped}개라 새로 추가된 게 없습니다.`, '시뮬 매니저');
         else toastr.success(`${added}개 가져옴${skipped ? ` · 중복 ${skipped}개 건너뜀` : ''}`, '시뮬 매니저');
         if (S.currentView === 'list') renderListView();
@@ -205,6 +249,62 @@ function pickBackupRoom(rooms, currentKey) {
         });
         overlay.addEventListener('click', (e) => { if (e.target === overlay) done(null); });
     });
+}
+
+function currentChapter() {
+    return getChapters().find(c => c.id === getActiveChapterId());
+}
+
+async function handleRenameChapter() {
+    const chatKey = getCurrentChatKey();
+    const chapter = currentChapter();
+    const name = await askText({ title: '챕터 이름 바꾸기', value: chapter.name, okLabel: '저장' });
+    if (!name || getCurrentChatKey() !== chatKey) return;
+    renameChapter(chapter.id, name);
+    if (S.currentView === 'list') renderListView();
+}
+
+async function handleDeleteChapter() {
+    const chatKey = getCurrentChatKey();
+    const chapter = currentChapter();
+    const count = getSimsInChapter(chapter.id).length;
+    let deleteSims = false;
+    if (count === 0) {
+        if (!confirm(`'${chapter.name}' 챕터를 삭제하시겠습니까?`)) return;
+    } else {
+        const choice = await askChoice({
+            title: `'${chapter.name}' 삭제`,
+            desc: `이 챕터에 시뮬이 ${count}개 있습니다.`,
+            choices: [
+                { label: '시뮬은 옆 챕터로 옮기고 삭제', value: 'move', primary: true },
+                { label: `시뮬 ${count}개까지 삭제`, value: 'purge', danger: true },
+            ],
+        });
+        if (!choice) return;
+        deleteSims = choice === 'purge';
+    }
+    if (getCurrentChatKey() !== chatKey) return;
+    const result = deleteChapter(chapter.id, { deleteSims });
+    if (result.removed) toastr.success(deleteSims ? `챕터와 시뮬 ${result.deletedSims}개를 삭제했습니다.` : '챕터를 삭제했습니다.', '시뮬 매니저');
+    if (S.currentView === 'list') renderListView();
+}
+
+async function handleDeleteChapterSims() {
+    const chapter = currentChapter();
+    const count = getSimsInChapter(chapter.id).length;
+    if (count === 0) {
+        toastr.info('삭제할 시뮬이 없습니다.', '시뮬 매니저');
+        return;
+    }
+    if (!confirm(`'${chapter.name}' 챕터의 시뮬 ${count}개를 모두 삭제하시겠습니까?\n되돌릴 수 없습니다. 필요하면 먼저 백업하세요.`)) return;
+    try {
+        const removed = await deleteSimsInChapter(chapter.id);
+        toastr.success(`시뮬 ${removed}개를 삭제했습니다.`, '시뮬 매니저');
+    } catch (e) {
+        console.error('[SimManager] Delete chapter sims failed:', e);
+        toastr.error(e.message || '삭제 저장에 실패했습니다.', '삭제 실패');
+    }
+    if (S.currentView === 'list') renderListView();
 }
 
 async function handleDeleteAllRoom() {

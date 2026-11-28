@@ -25,6 +25,7 @@ import { ensureSettings, getDefaultInjectPosition } from './config.js';
 import { getAvailablePresetNames, resolvePresetName } from './preset.js';
 import { S } from './state.js';
 import { sendSimulation } from './generation.js';
+import { getChapters } from './store.js';
 import { openPopupToSim } from './popup.js';
 
 /** 저장된 프롬프트 자동완성. 입력 중에 목록이 떠서 골라 넣을 수 있다. */
@@ -145,8 +146,20 @@ async function simCallback(args, unnamed) {
     // 없는 프리셋 이름은 withSimulationPreset 이 경고하고 현재 프리셋으로 진행한다. 여기서 또 막지 않는다.
     console.log(DEBUG_PREFIX, '/sim 실행:', { promptName, position, presetName, open, returnType });
 
+    const chapterName = String(args?.chapter ?? '').trim();
+    let chapterId = '';
+    if (chapterName) {
+        const chapter = getChapters().find(c => c.name === chapterName);
+        if (!chapter) {
+            if (!quiet) toastr.warning(`'${chapterName}' 챕터가 없습니다.`, '시뮬 매니저');
+            return '';
+        }
+        chapterId = chapter.id;
+    }
+
     const result = await sendSimulation({
         rawPrompt,
+        chosenChapterId: chapterId,
         customTitle,
         loadedPromptId,
         chosenPresetName: presetName,
@@ -211,6 +224,12 @@ export function registerSlashCommands() {
                 description: '시뮬 프롬프트 주입 위치 (비우면 확장 설정의 기본 위치)',
                 typeList: [ARGUMENT_TYPE.STRING],
                 enumProvider: positionEnumProvider,
+            }),
+            SlashCommandNamedArgument.fromProps({
+                name: 'chapter',
+                description: '넣을 챕터 이름 (비우면 지금 챕터)',
+                typeList: [ARGUMENT_TYPE.STRING],
+                enumProvider: () => getChapters().map(c => new SlashCommandEnumValue(c.name, null, enumTypes.name)),
             }),
             SlashCommandNamedArgument.fromProps({
                 name: 'quiet',

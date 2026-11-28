@@ -26,6 +26,7 @@ import { makeChatAnchor, setResponseAnchor } from './responseData.js';
 import { S } from './state.js';
 import {
     getSimulations,
+    addSim,
     saveSimulationsVerified,
 } from './store.js';
 import {
@@ -366,8 +367,7 @@ export async function handleMultiSendSimulation(targets, opts) {
             setResponseAnchor(sim, 0, anchor);
             sim.currentIndex = 0;
 
-            const sims = getSimulations(); // 이 방의 메타데이터
-            sims.push(sim);
+            addSim(sim); // 이 방의 메타데이터, 이 방의 지금 챕터
 
             // 다음 방으로 넘어가기 전 즉시 저장 (debounce 미flush 방지)
             try {

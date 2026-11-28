@@ -85,12 +85,28 @@ export function normalizePromptText(text) {
  * 원본 + continuation을 합친 전체 텍스트 반환.
  */
 export function getFullResponseText(sim, responseIdx) {
+    const key = String(responseIdx);
     const base = sim.responses[responseIdx] || '';
-    const conts = sim.continuations?.[String(responseIdx)] || [];
-    return [base, ...conts].filter(Boolean).reduce((text, part) => {
+    const conts = sim.continuations?.[key] || [];
+    const kinds = sim.continuationKinds?.[key] || [];
+    const directions = sim.continuationDirections?.[key] || [];
+    // 대화 턴이면 유저가 넣은 입력을 답 앞에 끼운다 — 빼면 문맥이 끊긴다.
+    const pieces = [base];
+    conts.forEach((part, i) => {
+        if (kinds[i] === 'talk' && directions[i]) pieces.push(`${userTurnLabel()} ${directions[i]}`);
+        pieces.push(part);
+    });
+    return pieces.filter(Boolean).reduce((text, part) => {
         if (!text) return part;
         return text + (/\s$/.test(text) || /^\s/.test(part) ? '' : '\n\n') + part;
     }, '');
+}
+
+/** 대화 턴에서 유저 입력 앞에 붙는 이름표. */
+export function userTurnLabel() {
+    let name = 'User';
+    try { name = getContext()?.name1 || name; } catch { /* 코어 없이 도는 테스트 */ }
+    return `[${name}]`;
 }
 
 /**

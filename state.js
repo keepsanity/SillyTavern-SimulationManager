@@ -23,6 +23,14 @@ export const S = {
     /** null = 안 함, 0 = base, 1+ = continuation index+1 */
     editingPartIdx: null,
 
+    // ── 대화 모드 ────────────────────────────
+    /** 답을 기다리는 유저 입력 { simId, responseIdx, text, regenerate } */
+    talkPending: null,
+    /** 보내지 못했거나 치다 만 입력 (simId -> text) */
+    talkDrafts: {},
+    /** 다음 렌더에서 맞출 스크롤: 'end' | 'reply' | null */
+    talkScroll: null,
+
     // ── 모아보기(Global) 뷰 상태 ──────────────
     // 모아보기는 읽기 전용이라 편집 상태가 없다.
     globalViewChatKey: null,

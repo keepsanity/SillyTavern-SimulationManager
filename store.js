@@ -19,6 +19,8 @@ import { EXTENSION_NAME, DEBUG_PREFIX } from './constants.js';
 import { ensureSettings } from './config.js';
 import { applySwap, getSimAliases } from './utils.js';
 import { S } from './state.js';
+import { uuidv4 } from '../../../utils.js';
+import * as chaptersApi from './chapters.js';
 
 // ============================================
 // Sim 헬퍼
@@ -47,6 +49,70 @@ export function getSimulations() {
         chat_metadata[EXTENSION_NAME].simulations = [];
     }
     return chat_metadata[EXTENSION_NAME].simulations;
+}
+
+/** 새 시뮬은 전부 여기로 들어온다 — 지금 챕터를 찍고 목록에 넣는다. */
+export function addSim(sim) {
+    const sims = getSimulations();
+    chaptersApi.stampChapter(chat_metadata[EXTENSION_NAME], sim);
+    sims.push(sim);
+    return sim;
+}
+
+// ============================================
+// 챕터 (현재 방)
+// ============================================
+function chapterStore() {
+    getSimulations();
+    return chat_metadata[EXTENSION_NAME];
+}
+
+export const getChapters = () => chaptersApi.listChapters(chapterStore());
+export const getActiveChapterId = () => chaptersApi.activeChapterId(chapterStore());
+export const getSimsInChapter = id => chaptersApi.simsInChapter(chapterStore(), id);
+export const getChapterIdOf = sim => chaptersApi.chapterIdOf(sim, getChapters());
+
+export function setActiveChapter(id) {
+    chaptersApi.setActiveChapter(chapterStore(), id);
+    saveChatDebounced();
+}
+
+export function addChapter(name) {
+    const chapter = chaptersApi.addChapter(chapterStore(), name, uuidv4);
+    saveChatDebounced();
+    return chapter;
+}
+
+export function renameChapter(id, name) {
+    const ok = chaptersApi.renameChapter(chapterStore(), id, name);
+    if (ok) saveChatDebounced();
+    return ok;
+}
+
+export function deleteChapter(id, opts) {
+    const result = chaptersApi.deleteChapter(chapterStore(), id, opts);
+    if (result.removed) saveSimulations();
+    return result;
+}
+
+export function moveSimToChapter(sim, id) {
+    const ok = chaptersApi.moveSimToChapter(chapterStore(), sim, id);
+    if (ok) saveSimulations();
+    return ok;
+}
+
+/** 다른 방 시뮬 배열(모아보기·백업)에 딸린 챕터 목록. 열려 있는 방이면 그 방 것. */
+const chaptersOfSims = new WeakMap();
+export function getChaptersForSims(sims) {
+    if (sims === chat_metadata[EXTENSION_NAME]?.simulations) return getChapters();
+    return chaptersApi.listChapters({ chapters: chaptersOfSims.get(sims) });
+}
+
+/** 백업에 넣을 챕터 목록. 챕터를 안 쓰는 방이면 null. */
+function storedChaptersOf(sims) {
+    const store = chat_metadata[EXTENSION_NAME];
+    const chapters = sims === store?.simulations ? store.chapters : chaptersOfSims.get(sims);
+    return Array.isArray(chapters) && chapters.length ? chapters : null;
 }
 
 export function saveSimulations() {
@@ -211,8 +277,10 @@ function summarize(sims) {
 /** 채팅 .jsonl 첫 줄(헤더)에서 시뮬 배열 꺼내기. */
 function readSimsFromHeader(messages) {
     if (!Array.isArray(messages) || messages.length === 0) return [];
-    const sims = messages[0]?.chat_metadata?.[EXTENSION_NAME]?.simulations;
-    return Array.isArray(sims) ? sims : [];
+    const store = messages[0]?.chat_metadata?.[EXTENSION_NAME];
+    const sims = Array.isArray(store?.simulations) ? store.simulations : [];
+    if (Array.isArray(store?.chapters)) chaptersOfSims.set(sims, store.chapters);
+    return sims;
 }
 
 export function syncToGlobal() {
@@ -474,7 +542,7 @@ async function buildBackupPayload() {
         if (!sims.length) continue;
         const chatName = entry.chatName || key;
         files.set(uniqueName(usedNames, safeFileName(chatName)) + '.json',
-            JSON.stringify(buildRoomPayload(key, chatName, sims, exportedAt), null, 2));
+            JSON.stringify(buildRoomPayload(key, chatName, sims, exportedAt, storedChaptersOf(sims)), null, 2));
         simCount += sims.length;
         memCache.delete(key);           // 방 하나 직렬화했으면 본문은 바로 놓는다
     }
@@ -482,14 +550,14 @@ async function buildBackupPayload() {
 }
 
 /** 방 하나짜리 백업 본문. 1.5.0 이전 전체 백업과 같은 모양(globalSimulations)이라 서로 호환된다. */
-function buildRoomPayload(key, chatName, sims, exportedAt = new Date().toISOString()) {
+function buildRoomPayload(key, chatName, sims, exportedAt = new Date().toISOString(), chapters = null) {
     return {
         type: 'sim-manager-backup',
         version: 1,
         exportedAt,
         chatCount: 1,
         simCount: sims.length,
-        globalSimulations: { [key]: { chatName, simulations: sims } },
+        globalSimulations: { [key]: { chatName, simulations: sims, ...(chapters ? { chapters } : {}) } },
     };
 }
 
@@ -516,7 +584,7 @@ export function exportCurrentChatBackup() {
     const sims = getSimulations();
     if (!key || sims.length === 0) return 0;
     const chatName = getCurrentChatDisplayName();
-    const payload = buildRoomPayload(key, chatName, sims);
+    const payload = buildRoomPayload(key, chatName, sims, undefined, storedChaptersOf(sims));
     downloadBlob(`sim-manager-backup_${safeFileName(chatName)}_${fileStamp()}.json`,
         new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
     return sims.length;
@@ -562,6 +630,7 @@ export function parseBackupRooms(data) {
             key,
             chatName: room?.chatName || key,
             simulations: (Array.isArray(room?.simulations) ? room.simulations : []).filter(isValidSim),
+            chapters: Array.isArray(room?.chapters) ? room.chapters : [],
         }))
         .filter(r => r.simulations.length > 0);
 }
@@ -575,26 +644,49 @@ function isValidSim(sim) {
  * 시뮬 목록을 현재 방에 합친다. id 가 같은 건 건너뛴다.
  * @returns {Promise<{added: number, skipped: number}>}
  */
-export async function importSimsIntoCurrentChat(incoming) {
+export async function importSimsIntoCurrentChat(incoming, sourceChapters = []) {
     const sims = getSimulations();
+    const store = chat_metadata[EXTENSION_NAME];
     const before = sims.slice();
+    const chaptersBefore = { had: Array.isArray(store.chapters), chapters: store.chapters?.slice(), active: store.activeChapterId };
     const have = new Set(sims.map(s => s.id));
-    let added = 0, skipped = 0;
+    const fresh = [];
+    let skipped = 0;
     for (const sim of incoming) {
         if (have.has(sim.id)) { skipped++; continue; }
-        sims.push(structuredClone(sim));
+        fresh.push(structuredClone(sim));
         have.add(sim.id);
-        added++;
     }
+    const added = fresh.length;
     if (added === 0) return { added, skipped };
+    chaptersApi.adoptImportedChapters(store, fresh, sourceChapters, uuidv4);
+    sims.push(...fresh);
     sims.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    try {
+        await saveSimulationsVerified();
+    } catch (e) {
+        sims.splice(0, sims.length, ...before);
+        if (chaptersBefore.had) store.chapters = chaptersBefore.chapters; else delete store.chapters;
+        if (chaptersBefore.active) store.activeChapterId = chaptersBefore.active; else delete store.activeChapterId;
+        throw e;
+    }
+    return { added, skipped };
+}
+
+/** 한 챕터의 시뮬만 지운다 (챕터 자체는 남는다). 저장 확인이 안 되면 되돌린다. */
+export async function deleteSimsInChapter(chapterId) {
+    const sims = getSimulations();
+    const before = sims.slice();
+    const gone = new Set(getSimsInChapter(chapterId));
+    if (gone.size === 0) return 0;
+    sims.splice(0, sims.length, ...before.filter(sim => !gone.has(sim)));
     try {
         await saveSimulationsVerified();
     } catch (e) {
         sims.splice(0, sims.length, ...before);
         throw e;
     }
-    return { added, skipped };
+    return gone.size;
 }
 
 /** 현재 방 시뮬을 모두 지운다. 저장 확인이 안 되면 되돌린다. */

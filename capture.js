@@ -11,7 +11,7 @@ import { SIM_SAVE_BTN_CLASS } from './constants.js';
 import { getDefaultInjectPosition } from './config.js';
 import { getCurrentPresetName } from './preset.js';
 import {
-    getSimulations,
+    addSim,
     saveSimulations,
 } from './store.js';
 import { openPopupToSim } from './popup.js';
@@ -43,7 +43,6 @@ export function captureMessageToSim(mesId) {
 
     const snippet = responseText.replace(/\s+/g, ' ').trim().slice(0, 40);
 
-    const sims = getSimulations();
     const sim = {
         id: `sim_${uuidv4()}`,
         promptText: promptText,
@@ -59,7 +58,7 @@ export function captureMessageToSim(mesId) {
         importedFrom: 'message', // 메시지에서 캡처했음을 표시
     };
     setResponseAnchor(sim, 0, makeChatAnchor(chat, idx));
-    sims.push(sim);
+    addSim(sim);
     saveSimulations();
 
     if (typeof toastr !== 'undefined') {

@@ -11,9 +11,11 @@ import {
     copyTextToClipboard,
 } from '../utils.js';
 import { ensureSettings } from '../config.js';
+import { chapterIdOf } from '../chapters.js';
 import { S } from '../state.js';
 import {
     getSimDisplayTitle,
+    getChaptersForSims,
     getGlobalIndex,
     loadSimsForChat,
     scanAllChatsForSimulations,
@@ -213,11 +215,20 @@ export async function renderGlobalSimListView() {
     } else {
         ensureSettings();
         const savedPrompts = getSavedPrompts();
+        // 챕터를 쓰는 방이면 최신 챕터부터 소제목으로 묶는다
+        const chapters = getChaptersForSims(viewSims);
+        const chapterRank = sim => chapters.findIndex(c => c.id === chapterIdOf(sim, chapters));
+        if (chapters.length > 1) sorted.sort((a, b) => chapterRank(b) - chapterRank(a));
+        let shownChapter = null;
         for (const sim of sorted) {
             const responseCount = sim.responses ? sim.responses.length : 0;
             const date = new Date(sim.createdAt).toLocaleString();
             const found = savedPrompts.find(p => p.content === sim.promptText);
             const displayName = getSimDisplayTitle(found && !sim.customTitle ? { ...sim, promptName: found.name } : sim);
+            if (chapters.length > 1 && chapterRank(sim) !== shownChapter) {
+                shownChapter = chapterRank(sim);
+                html += `<div class="sim-chapter-heading">${escapeHtml(chapters[shownChapter].name)}</div>`;
+            }
             html += `
                 <div class="sim-item sim-global-item" data-sim-id="${sim.id}">
                     <div class="sim-item-prompt">${escapeHtml(displayName)}</div>

@@ -2317,3 +2317,108 @@
     padding: 4px 8px;
     width: auto;
 }
+
+
+/* ============================================
+   챕터
+   ============================================ */
+.sim-chapter-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sim-chapter-row .sim-chapter-select {
+    flex: 1;
+    min-width: 0;
+}
+
+.sim-chapter-name {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--sim-fs-s);
+    color: var(--sim-text-dim);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.sim-chapter-heading {
+    margin-top: 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--sim-line);
+    font-size: var(--sim-fs-s);
+    font-weight: 600;
+    color: var(--sim-accent-text);
+}
+
+/* ---- 물음 창 ---- */
+.sim-dialog-input.text_pole {
+    width: 100%;
+    margin-bottom: 14px;
+    box-sizing: border-box;
+}
+
+.sim-dialog-buttons-stack {
+    flex-direction: column;
+}
+
+/* ============================================
+   대화 모드
+   ============================================ */
+/* 유저가 넣은 입력. 답 위에 항상 보인다 */
+.sim-talk-user {
+    clear: both;
+    width: fit-content;
+    max-width: 85%;
+    margin: 12px 0 8px auto;
+    padding: 6px 10px;
+    border: 1px solid var(--sim-line);
+    border-radius: var(--sim-radius);
+    background: var(--SmartThemeUserMesBlurTintColor);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.sim-talk-waiting {
+    clear: both;
+}
+
+.sim-talk-wait {
+    padding: 4px 2px 8px;
+    color: var(--sim-text-dim);
+}
+
+.sim-talk-note {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-bottom: 6px;
+    font-size: var(--sim-fs-s);
+    line-height: 1.4;
+    color: var(--sim-text-dim);
+}
+
+.sim-talk-bar {
+    align-items: flex-end;
+}
+
+.sim-talk-bar .sim-talk-input.text_pole {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 36px;
+    max-height: 140px;
+    margin: 0;
+    padding: 7px 10px;
+    resize: none;
+    line-height: 1.4;
+    box-sizing: border-box;
+}
+
+.sim-talk-bar .sim-talk-send.sim-btn.menu_button {
+    flex: 0 0 auto;
+    min-width: 44px;
+}

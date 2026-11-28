@@ -44,6 +44,15 @@ export const SIM_CONTINUE_DIRECTED_INSTRUCTION = SIM_CONTINUE_INSTRUCTION.replac
 <rule>Keep the same writing style, format, and established context as the existing response.</rule>`,
 );
 
+// 대화 모드: 유저가 시뮬 안에서 한 턴씩 직접 주고받는다
+export const SIM_TALK_INSTRUCTION = `<simulation_talk_directive priority="critical">
+<rule>The user is now playing inside this simulation, turn by turn. This is still the standalone simulation, NOT the main roleplay.</rule>
+<rule><scene_so_far> is finalized. Respond only to <user_turn>, continuing from where the scene stands.</rule>
+<rule>Keep the format and writing style the simulation has established so far.</rule>
+<rule>Do not write the user's dialogue, feelings, or decisions.</rule>
+<rule>Output ONLY the reply. Do NOT repeat the scene so far or include any meta-commentary.</rule>
+</simulation_talk_directive>`;
+
 export const SIM_SYSTEM_INSTRUCTION = `<simulation_directive priority="critical">
 <rule>This is a STANDALONE SIMULATION requested by the user.</rule>
 <rule>FOLLOW OOC REQUEST ONLY. Generate a response based ONLY on the user's simulation request below.</rule>
