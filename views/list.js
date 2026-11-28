@@ -69,8 +69,6 @@ export function renderListView() {
             <div class="sim-more-menu hidden" id="sim-list-more-menu">
                 <button class="sim-more-item" data-action="export"><i class="fa-solid fa-download"></i> 이 방 백업</button>
                 <button class="sim-more-item" data-action="import"><i class="fa-solid fa-file-import"></i> 가져오기</button>
-                <button class="sim-more-item" data-action="chapter-rename"><i class="fa-solid fa-pen"></i> 챕터 이름 바꾸기</button>
-                ${multiChapter ? `<button class="sim-more-item sim-more-item-danger" data-action="chapter-delete"><i class="fa-solid fa-folder-minus"></i> 이 챕터 삭제</button>` : ''}
                 ${multiChapter ? `<button class="sim-more-item sim-more-item-danger" data-action="delete-chapter-sims"><i class="fa-solid fa-trash"></i> 이 챕터 시뮬 삭제</button>` : ''}
                 <button class="sim-more-item sim-more-item-danger" data-action="delete-all"><i class="fa-solid fa-trash"></i> ${multiChapter ? '방 전체 시뮬 삭제' : '전체 삭제'}</button>
             </div>
@@ -78,11 +76,12 @@ export function renderListView() {
         </div>
     </div>
     <div class="sim-chapter-row">
-        ${multiChapter
-        ? `<select class="text_pole sim-saved-prompts-select sim-chapter-select" id="sim-chapter-select" aria-label="챕터">${chapters.map(c =>
-            `<option value="${escapeHtml(c.id)}"${c.id === activeChapter.id ? ' selected' : ''}>${escapeHtml(c.name)} (${getSimsInChapter(c.id).length})</option>`).join('')}</select>`
-        : `<span class="sim-chapter-name"><i class="fa-solid fa-bookmark"></i> ${escapeHtml(activeChapter.name)}</span>`}
-        <button class="menu_button sim-btn" id="sim-chapter-add"><i class="fa-solid fa-plus"></i> 챕터</button>
+        <div class="sim-chapter-tabs" id="sim-chapter-tabs" role="tablist">
+            ${chapters.map(c => `<button class="sim-chapter-tab${c.id === activeChapter.id ? ' active' : ''}" role="tab" aria-selected="${c.id === activeChapter.id}" data-chapter="${escapeHtml(c.id)}"><span class="sim-chapter-tab-name">${escapeHtml(c.name)}</span><span class="sim-chapter-tab-count">${getSimsInChapter(c.id).length}</span></button>`).join('')}
+            <button class="sim-chapter-tab sim-chapter-tab-add" id="sim-chapter-add" aria-label="챕터 추가"><i class="fa-solid fa-plus"></i></button>
+        </div>
+        <button class="sim-btn-icon sim-chapter-tool" id="sim-chapter-rename" aria-label="이 챕터 이름 바꾸기"><i class="fa-solid fa-pen"></i></button>
+        ${multiChapter ? `<button class="sim-btn-icon sim-chapter-tool sim-btn-icon-danger" id="sim-chapter-delete" aria-label="이 챕터 삭제"><i class="fa-solid fa-trash"></i></button>` : ''}
     </div>`;
 
     if (sims.length === 0) {
@@ -119,10 +118,16 @@ export function renderListView() {
 
     setupListMoreMenu(container);
 
-    document.getElementById('sim-chapter-select')?.addEventListener('change', (e) => {
-        setActiveChapter(e.target.value);
+    const chapterTabs = document.getElementById('sim-chapter-tabs');
+    chapterTabs?.querySelectorAll('[data-chapter]').forEach(tab => tab.addEventListener('click', () => {
+        if (tab.dataset.chapter === activeChapter.id) return;
+        setActiveChapter(tab.dataset.chapter);
         renderListView();
-    });
+    }));
+    // 탭이 많아 옆으로 넘치면 지금 탭이 보이게
+    chapterTabs?.querySelector('.sim-chapter-tab.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    document.getElementById('sim-chapter-rename')?.addEventListener('click', () => { if (!S.simGenerating) handleRenameChapter(); });
+    document.getElementById('sim-chapter-delete')?.addEventListener('click', () => { if (!S.simGenerating) handleDeleteChapter(); });
 
     document.getElementById('sim-chapter-add')?.addEventListener('click', async () => {
         if (S.simGenerating) return;
@@ -187,8 +192,7 @@ function setupListMoreMenu(container) {
             else if (action === 'import') fileInput.click();
             else if (action === 'delete-all') await handleDeleteAllRoom();
             else if (action === 'delete-chapter-sims') await handleDeleteChapterSims();
-            else if (action === 'chapter-rename') await handleRenameChapter();
-            else if (action === 'chapter-delete') await handleDeleteChapter();
+
         });
     });
 

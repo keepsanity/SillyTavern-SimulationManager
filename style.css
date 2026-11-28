@@ -153,7 +153,6 @@
     min-height: 36px;
 }
 
-
 .sim-item {
     padding: 8px 12px;
     border: 1px solid var(--sim-line);
@@ -166,7 +165,6 @@
     gap: 2px;
     box-sizing: border-box;
 }
-
 
 .sim-item-prompt {
     font-size: var(--sim-fs);
@@ -257,7 +255,6 @@
     transition: background 0.15s ease;
     box-sizing: border-box;
 }
-
 
 .sim-checkbox-label input[type="checkbox"] {
     accent-color: var(--sim-accent);
@@ -796,7 +793,6 @@
     background: var(--sim-surface);
     box-sizing: border-box;
 }
-
 
 .sim-global-chat-name {
     font-size: var(--sim-fs);
@@ -2318,33 +2314,10 @@
     width: auto;
 }
 
-
 /* ============================================
    챕터
    ============================================ */
-.sim-chapter-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.sim-chapter-row .sim-chapter-select {
-    flex: 1;
-    min-width: 0;
-}
-
-.sim-chapter-name {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: var(--sim-fs-s);
-    color: var(--sim-text-dim);
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-}
+/* 버튼 상자 없이 한 줄짜리 캡션처럼: 이름 · 연필 ········ + 챕터 */
 
 .sim-chapter-heading {
     margin-top: 8px;
@@ -2421,4 +2394,89 @@
 .sim-talk-bar .sim-talk-send.sim-btn.menu_button {
     flex: 0 0 auto;
     min-width: 44px;
+}
+
+/* 챕터 줄: 아이콘과 글자를 같은 크기·같은 줄 높이로 맞춘다 */
+
+/* 챕터 고르기: 캡션 모양 그대로, 누르면 메뉴가 뜬다 (챕터가 하나일 때와 줄 모양이 같다) */
+
+/* ============================================
+   챕터 탭
+   ============================================ */
+.sim-chapter-row {
+    display: flex;
+    align-items: stretch;
+    gap: 2px;
+    border-bottom: 1px solid var(--sim-line);
+}
+
+.sim-chapter-tabs {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: stretch;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.sim-chapter-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.sim-chapter-tab {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    max-width: 60%;
+    margin: 0 0 -1px;
+    padding: 0 12px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--sim-text-dim);
+    font-size: var(--sim-fs);
+    line-height: 1;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.sim-chapter-tab.active {
+    border-bottom-color: var(--sim-accent);
+    color: var(--sim-text);
+    font-weight: 600;
+}
+
+.sim-chapter-tab-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sim-chapter-tab-count {
+    font-size: var(--sim-fs-s);
+    font-weight: 400;
+    color: var(--sim-text-dim);
+}
+
+.sim-chapter-tab-add {
+    padding: 0 10px;
+}
+
+.sim-chapter-row .sim-chapter-tool {
+    align-self: center;
+    flex: 0 0 auto;
+    min-width: 30px;
+    min-height: 30px;
+    justify-content: center;
+    margin: 0;
+    padding: 0 !important;
+    border-color: transparent;
+    color: var(--sim-text-dim);
+}
+
+.sim-chapter-row .sim-chapter-tool.sim-btn-icon-danger:not(:disabled):hover {
+    color: var(--sim-danger);
 }
