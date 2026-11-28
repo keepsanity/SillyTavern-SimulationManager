@@ -551,9 +551,9 @@ export function showDirectedContinueDialog(sim, responseIdx, { regenerate = fals
     overlay.innerHTML = `
         <div class="sim-dialog-box">
             <div class="sim-dialog-title"><i class="fa-solid fa-signs-post"></i> ${regenerate ? 'OOC 재생성' : 'OOC 이어쓰기'}</div>
-            <p style="font-size:12px; color:var(--SmartThemeBodyColor, #aaa); margin:0 0 10px;">다음 내용이 어떻게 흘러갈지 적어주세요.</p>
+            <p class="sim-dialog-note">다음 내용이 어떻게 흘러갈지 적어주세요.</p>
             <textarea id="sim-continue-direction" class="sim-revision-textarea" placeholder="어떤 방향으로 이어갈까요?"></textarea>
-            <p style="font-size:11px; opacity:0.6; margin:6px 0 0;">마지막에 쓴 지시는 저장됩니다.</p>
+            <p class="sim-dialog-note-dim">마지막에 쓴 지시는 저장됩니다.</p>
             <div class="sim-dialog-buttons">
                 <button class="sim-btn" id="sim-continue-direction-cancel">취소</button>
                 <button class="sim-btn sim-btn-primary" id="sim-continue-direction-send"><i class="fa-solid ${regenerate ? 'fa-rotate-right' : 'fa-forward'}"></i> ${regenerate ? '재생성' : '이어쓰기'}</button>
@@ -704,7 +704,7 @@ export function showPartRevisionDialog(sim, responseIdx, partIdx) {
     overlay.innerHTML = `
         <div class="sim-dialog-box">
             <div class="sim-dialog-title"><i class="fa-solid fa-wand-magic-sparkles"></i> 통제광 (파트 ${partIdx + 1})</div>
-            <p style="font-size:12px; color:var(--SmartThemeBodyColor, #aaa); margin:0 0 10px;">이 파트를 어떻게 수정할지 피드백을 입력하세요.</p>
+            <p class="sim-dialog-note">이 파트를 어떻게 수정할지 피드백을 입력하세요.</p>
             <textarea id="sim-part-revision-feedback" class="sim-revision-textarea" placeholder="어떻게 수정할까요?"></textarea>
             <div class="sim-dialog-buttons">
                 <button class="sim-btn" id="sim-part-revision-cancel">취소</button>

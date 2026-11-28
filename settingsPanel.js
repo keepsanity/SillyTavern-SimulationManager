@@ -35,7 +35,7 @@ export function bindSettingsEvents() {
             if (container) {
                 container.innerHTML = `
                     <div class="sim-empty">
-                        <i class="fa-solid fa-spinner fa-spin" style="font-size:28px; margin-bottom:12px; opacity:0.5;"></i>
+                        <i class="fa-solid fa-spinner fa-spin sim-empty-icon"></i>
                         <br>전체 채팅방 스캔 중...
                     </div>`;
             }

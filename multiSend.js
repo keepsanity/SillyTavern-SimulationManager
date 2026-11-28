@@ -172,7 +172,7 @@ export function setupMultiSendDrawer() {
         const q = query.trim().toLowerCase();
         const items = S.multiSendTargetsCache.filter(t => !q || t.name.toLowerCase().includes(q));
         if (items.length === 0) {
-            listEl.innerHTML = '<div class="sim-empty" style="padding:10px;">검색 결과가 없습니다.</div>';
+            listEl.innerHTML = '<div class="sim-empty sim-empty-compact">검색 결과가 없습니다.</div>';
             return;
         }
         listEl.innerHTML = items.map(t => {

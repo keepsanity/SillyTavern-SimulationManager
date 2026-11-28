@@ -64,7 +64,7 @@ export function renderListView() {
     </div>`;
 
     if (sims.length === 0) {
-        html += `<div class="sim-empty"><i class="fa-solid fa-flask" style="font-size:32px; margin-bottom:12px; opacity:0.3;"></i><br>아직 시뮬레이션이 없습니다.<br>위 버튼을 눌러 새로 만들어보세요.</div>`;
+        html += `<div class="sim-empty"><i class="fa-solid fa-flask sim-empty-icon"></i>아직 시뮬레이션이 없습니다.<br>위 버튼을 눌러 새로 만들어보세요.</div>`;
     } else {
         ensureSettings();
         const savedPrompts = getSavedPrompts();

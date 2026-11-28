@@ -7,7 +7,7 @@ import {
     EXTENSION_NAME,
     DEBUG_PREFIX,
 } from './constants.js';
-import { ensureSettings } from './config.js';
+import { ensureSettings, applyAccentColor } from './config.js';
 import { S } from './state.js';
 import { renderDetailView } from './views/detail.js';
 import { renderListView } from './views/list.js';
@@ -46,6 +46,7 @@ export function fixMobileHeight() {
 export function openPopup() {
     const popup = document.getElementById('sim-manager-popup');
     if (popup) {
+        applyAccentColor(); // 테마를 바꿨을 수 있으니 열 때마다 다시 고른다
         popup.classList.add('active');
         fixMobileHeight();
         // globalList인 경우 renderGlobalListView가 별도 호출됨

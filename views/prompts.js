@@ -19,10 +19,10 @@ export function renderPromptManagerView() {
     const prompts = getSavedPrompts();
 
     let html = `<div class="sim-list-view">
-        <input type="text" class="sim-prompt-search" id="sim-pm-search" placeholder="프롬프트 검색..." style="margin-bottom:8px;" />`;
+        <input type="text" class="sim-prompt-search sim-pm-search" id="sim-pm-search" placeholder="프롬프트 검색..." />`;
 
     if (prompts.length === 0) {
-        html += `<div class="sim-empty"><i class="fa-solid fa-bookmark" style="font-size:28px; margin-bottom:10px; opacity:0.3;"></i><br>저장된 프롬프트가 없습니다.</div>`;
+        html += `<div class="sim-empty"><i class="fa-solid fa-bookmark sim-empty-icon"></i>저장된 프롬프트가 없습니다.</div>`;
     } else {
         for (const p of [...prompts].reverse()) {
             const preview = p.content.length > 60 ? p.content.substring(0, 60) + '…' : p.content;

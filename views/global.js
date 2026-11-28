@@ -24,6 +24,7 @@ import { maybeResetContentScroll } from '../popup.js';
 import {
     getPartText,
     renderResponseParts,
+    togglePartTools,
     renderAnchorRow,
 } from './detail.js';
 
@@ -44,7 +45,7 @@ function renderLoading(message) {
     if (container) {
         container.innerHTML = `
             <div class="sim-empty">
-                <i class="fa-solid fa-spinner fa-spin" style="font-size:28px; margin-bottom:12px; opacity:0.5;"></i>
+                <i class="fa-solid fa-spinner fa-spin sim-empty-icon"></i>
                 <br>${escapeHtml(message)}
             </div>`;
     }
@@ -105,7 +106,7 @@ export function renderGlobalListView() {
     </div>`;
 
     if (chatKeys.length === 0) {
-        html += `<div class="sim-empty"><i class="fa-solid fa-inbox" style="font-size:32px; margin-bottom:12px; opacity:0.3;"></i><br>저장된 시뮬레이션이 없습니다.</div>`;
+        html += `<div class="sim-empty"><i class="fa-solid fa-inbox sim-empty-icon"></i>저장된 시뮬레이션이 없습니다.</div>`;
     } else {
         for (const key of chatKeys) {
             const data = index[key];
@@ -199,7 +200,7 @@ export async function renderGlobalSimListView() {
     maybeResetContentScroll('globalSimList', chatKey);
 
     let html = `<div class="sim-global-list-view">`;
-    html += `<button class="sim-btn" id="sim-back-to-global-list" style="align-self:flex-start;">
+    html += `<button class="sim-btn sim-back-btn" id="sim-back-to-global-list">
         <i class="fa-solid fa-arrow-left"></i> 채팅 목록으로
     </button>`;
     html += `<div class="sim-global-chat-badge">
@@ -278,7 +279,7 @@ export function renderGlobalDetailView() {
 
     const html = `
     <div class="sim-detail-view">
-        <button class="sim-btn" id="sim-back-to-global-simlist" style="align-self:flex-start;">
+        <button class="sim-btn sim-back-btn" id="sim-back-to-global-simlist">
             <i class="fa-solid fa-arrow-left"></i> 시뮬 목록으로
         </button>
 
@@ -297,7 +298,7 @@ export function renderGlobalDetailView() {
 
         <div class="sim-response-area">
             <div class="sim-response-header">
-                <span style="font-size:12px; font-weight:600; color:var(--SmartThemeQuoteColor, #7c83ff);">응답</span>
+                <span class="sim-section-label">응답</span>
                 ${responseCount > 0 ? `
                 <div class="sim-response-nav">
                     <button id="sim-gv-prev" ${currentIdx <= 0 ? 'disabled' : ''}><i class="fa-solid fa-chevron-left"></i></button>
@@ -345,10 +346,16 @@ export function renderGlobalDetailView() {
     // 읽기 전용 — 복사와, 이미 저장돼 있는 번역문 보기만.
     document.getElementById('sim-gv-response-display')?.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-action]');
+        if (!btn?.closest('.sim-part-toggle')) {
+            e.currentTarget.querySelectorAll('.sim-part-open').forEach(p => p.classList.remove('sim-part-open'));
+        }
         if (!btn) return;
         const partIdx = parseInt(btn.dataset.part, 10);
 
         switch (btn.dataset.action) {
+            case 'part-menu':
+                togglePartTools(btn);
+                break;
             case 'part-copy':
                 copyTextToClipboard(getPartText(sim, currentIdx, partIdx));
                 break;

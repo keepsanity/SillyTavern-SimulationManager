@@ -44,6 +44,14 @@ export function buildSettingsHTML() {
                         <label class="sim-settings-label">아이콘</label>
                         <div id="sim-icon-grid" class="sim-icon-grid"></div>
                     </div>
+                    <label class="checkbox_label sim-settings-checkbox">
+                        <input type="checkbox" id="sim-accent-custom-toggle" />
+                        강조색 직접 지정
+                    </label>
+                    <div class="sim-accent-row" id="sim-accent-row">
+                        <input type="color" id="sim-accent-color" aria-label="강조색" />
+                        <span class="sim-settings-hint">끄면 테마 색을 따라갑니다.</span>
+                    </div>
 
                     <hr class="sim-settings-hr" />
 

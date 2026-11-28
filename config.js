@@ -35,6 +35,8 @@ const defaultSettings = {
     // 표시(브랜딩) 설정: 지팡이 버튼 + 헤더에 공통 적용
     displayName: '시뮬레이션',
     displayIcon: 'fa-flask',
+    // 강조색 직접 지정 ('#rrggbb'). 비어 있으면 테마를 따라간다
+    accentColor: '',
     // 저장된 프롬프트 불러오기 정렬 ('newest' | 'oldest' | 'name')
     promptSortOrder: 'newest',
     // 전송 전 프롬프트 확인(인터셉트) — 켜면 생성 직전 최종 프롬프트를 보여주고 전송/취소를 묻는다
@@ -80,6 +82,7 @@ export function ensureSettings() {
     if (typeof s.defaultInjectPosition !== 'string') s.defaultInjectPosition = 'depth_0';
     if (typeof s.displayName !== 'string' || s.displayName.trim() === '') s.displayName = '시뮬레이션';
     if (typeof s.displayIcon !== 'string' || s.displayIcon.trim() === '') s.displayIcon = 'fa-flask';
+    if (!/^#[0-9a-f]{6}$/i.test(s.accentColor || '')) s.accentColor = '';
     if (!PROMPT_SORT_ORDERS.includes(s.promptSortOrder)) s.promptSortOrder = 'newest';
     if (typeof s.promptIntercept !== 'boolean') s.promptIntercept = false;
     if (typeof s.loreSummaryPrompt !== 'string') s.loreSummaryPrompt = '';
@@ -118,6 +121,46 @@ export function getDisplayIcon() {
     const icon = extension_settings[EXTENSION_NAME].displayIcon;
     // 프리셋에 없는 값이면 기본값으로 폴백 (잘못된 클래스 주입 방지)
     return SIM_ICON_PRESETS.includes(icon) ? icon : 'fa-flask';
+}
+
+const THEME_COLOR_VARS = ['--SmartThemeUnderlineColor', '--SmartThemeQuoteColor', '--SmartThemeEmColor', '--SmartThemeBorderColor'];
+/** 이보다 무채색에 가까우면 강조색으로 안 쓴다 (회색·검정 계열 테마) */
+const MIN_ACCENT_CHROMA = 24;
+
+function parseColor(value) {
+    const v = String(value || '').trim();
+    let m = v.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+))?/i);
+    if (m) return { r: +m[1], g: +m[2], b: +m[3], a: m[4] === undefined ? 1 : +m[4] };
+    m = v.match(/^#([0-9a-f]{6})$/i);
+    if (m) return { r: parseInt(m[1].slice(0, 2), 16), g: parseInt(m[1].slice(2, 4), 16), b: parseInt(m[1].slice(4, 6), 16), a: 1 };
+    return null;
+}
+
+/**
+ * 테마 색 가운데 가장 선명한 것을 고른다. ST 에는 '강조색' 변수가 따로 없어서
+ * 테마마다 포인트 색을 밑줄·인용·기울임·테두리 중 다른 칸에 넣어 둔다.
+ * @returns {string} 'rgb(r, g, b)' 또는 선명한 색이 없으면 ''
+ */
+export function pickThemeAccent(readVar) {
+    let best = null;
+    let bestChroma = MIN_ACCENT_CHROMA;
+    for (const name of THEME_COLOR_VARS) {
+        const c = parseColor(readVar(name));
+        if (!c || c.a < 0.5) continue;
+        const chroma = Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b);
+        if (chroma > bestChroma) { best = c; bestChroma = chroma; }
+    }
+    return best ? `rgb(${best.r}, ${best.g}, ${best.b})` : '';
+}
+
+/** 강조색 반영: 직접 지정한 색이 있으면 그것, 없으면 테마에서 고른 색. */
+export function applyAccentColor() {
+    ensureSettings();
+    const root = document.documentElement;
+    const set = (name, value) => (value ? root.style.setProperty(name, value) : root.style.removeProperty(name));
+    set('--sim-accent-user', extension_settings[EXTENSION_NAME].accentColor);
+    const styles = getComputedStyle(root);
+    set('--sim-accent-auto', pickThemeAccent(name => styles.getPropertyValue(name)));
 }
 
 export function getDefaultInjectPosition() {

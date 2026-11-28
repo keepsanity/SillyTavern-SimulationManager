@@ -2,6 +2,41 @@
    Simulation Manager - Styles
    ============================================ */
 
+/* ---- Design tokens ----
+   테마가 이 변수들을 덮어쓰면 시뮬 창 전체가 따라간다. */
+:root {
+    --sim-text: var(--SmartThemeBodyColor);
+    --sim-text-dim: color-mix(in srgb, var(--SmartThemeBodyColor) 65%, transparent);
+    --sim-bg: var(--SmartThemeBlurTintColor);
+    --sim-surface: transparent;
+    --sim-line: var(--SmartThemeBorderColor);
+    /* --sim-accent-user: 설정에서 직접 지정한 색 / --sim-accent-auto: 테마 색 중 가장 선명한 색 (config.js) */
+    --sim-accent: var(--sim-accent-user, var(--sim-accent-auto, var(--SmartThemeBodyColor)));
+    --sim-accent-text: var(--sim-accent-user, var(--sim-accent-auto, var(--sim-text-dim)));
+    --sim-on-accent: var(--SmartThemeBlurTintColor);
+    --sim-fill: color-mix(in srgb, var(--sim-accent-user, var(--sim-accent-auto, var(--SmartThemeBorderColor))) 28%, transparent);
+    --sim-fill-faint: color-mix(in srgb, var(--SmartThemeBorderColor) 12%, transparent);
+    --sim-danger: #d9534f;
+    --sim-danger-soft: color-mix(in srgb, var(--sim-danger) 22%, transparent);
+    --sim-warn: #c98a00;
+
+    --sim-radius: 4px;
+    --sim-pill: 999px;
+
+    --sim-fs-s: max(11px, calc(var(--mainFontSize) * 0.85));
+    --sim-fs: max(12px, calc(var(--mainFontSize) * 0.95));
+    --sim-fs-l: max(13px, calc(var(--mainFontSize) * 1.05));
+
+    --sim-gap-s: 6px;
+    --sim-gap: 10px;
+    --sim-pad: 14px;
+    --sim-tap: 40px;
+
+    --sim-surface-alt: var(--sim-bg);
+    --sim-border: var(--sim-line);
+    --sim-label: var(--sim-text-dim);
+}
+
 /* ---- Popup Overlay ---- */
 #sim-manager-popup {
     display: none;
@@ -25,15 +60,14 @@
 
 /* ---- Main Panel ---- */
 #sim-manager-panel {
-    background: var(--SmartThemeBlurTintColor, #1a1a2e);
-    border: 1px solid var(--SmartThemeBorderColor, #444);
-    border-radius: 10px;
+    background: var(--sim-bg);
+    border: 1px solid var(--sim-line);
+    border-radius: var(--sim-radius);
     width: 900px;
     max-width: 95vw;
     height: 85vh;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
     overflow: hidden;
 }
 
@@ -43,15 +77,15 @@
     align-items: center;
     justify-content: space-between;
     padding: 8px 12px;
-    border-bottom: 1px solid var(--SmartThemeBorderColor, #444);
-    background: var(--SmartThemeBlurTintColor, #16213e);
+    border-bottom: 1px solid var(--sim-line);
+    background: var(--sim-bg);
     flex-shrink: 0;
 }
 
 .sim-header h3 {
     margin: 0;
-    font-size: 13px;
-    color: var(--SmartThemeBodyColor, #eee);
+    font-size: var(--sim-fs);
+    color: var(--sim-text);
     display: flex;
     align-items: center;
     gap: 6px;
@@ -65,33 +99,33 @@
 
 .sim-close-btn {
     cursor: pointer;
-    font-size: 14px;
-    color: var(--SmartThemeBodyColor, #aaa);
+    font-size: var(--sim-fs-l);
+    color: var(--sim-text);
     transition: color 0.2s;
     background: none;
     border: none;
-    padding: 2px;
+    padding: 6px 10px;
 }
 
 .sim-close-btn:hover {
-    color: #ff6b6b;
+    color: var(--sim-danger);
 }
 
 /* ---- Content Area ---- */
 .sim-content {
     flex: 1;
     overflow-y: auto;
-    padding: 16px;
+    padding: 12px;
     min-height: 0;
 }
 
 /* ---- Footer (fixed at bottom) ---- */
 .sim-footer {
     flex-shrink: 0;
-    padding: 8px 12px;
-    border-top: 1px solid var(--SmartThemeBorderColor, #444);
-    background: var(--SmartThemeBlurTintColor, #16213e);
-    padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    padding: 6px 12px;
+    border-top: 1px solid var(--sim-line);
+    background: var(--sim-bg);
+    padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
 }
 
 .sim-footer.hidden {
@@ -102,62 +136,63 @@
 .sim-list-view {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 6px;
 }
 
 .sim-new-btn {
     width: 100%;
-    padding: 11px 14px;
-    border: 1px dashed var(--SmartThemeQuoteColor, #7c83ff);
-    border-radius: 10px;
-    background: var(--white30a, rgba(255, 255, 255, 0.05));
-    color: var(--SmartThemeQuoteColor, #7c83ff);
+    padding: 6px 14px;
+    border: 1px solid var(--sim-line);
+    border-radius: var(--sim-radius);
+    background: var(--sim-fill);
+    color: var(--sim-text);
     cursor: pointer;
-    font-size: 13px;
-    font-weight: 500;
+    font-size: var(--sim-fs);
+    font-weight: 600;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
     box-sizing: border-box;
+    min-height: 36px;
 }
 
 
 .sim-item {
-    padding: 11px 14px;
-    border: none;
-    border-radius: 10px;
+    padding: 8px 12px;
+    border: 1px solid var(--sim-line);
+    border-radius: var(--sim-radius);
     cursor: pointer;
     transition: background 0.15s ease;
-    background: var(--SmartThemeBotMesBlurTintColor);
+    background: var(--sim-surface);
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 2px;
     box-sizing: border-box;
 }
 
 
 .sim-item-prompt {
-    font-size: 13px;
+    font-size: var(--sim-fs);
     font-weight: 500;
-    color: var(--SmartThemeBodyColor, #ddd);
+    color: var(--sim-text);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
 .sim-item-meta {
-    font-size: 11px;
-    color: var(--SmartThemeEmColor, #888);
+    font-size: var(--sim-fs-s);
+    color: var(--sim-text-dim);
     display: flex;
     justify-content: space-between;
 }
 
 .sim-empty {
     text-align: center;
-    color: var(--SmartThemeEmColor, #888);
+    color: var(--sim-text-dim);
     padding: 40px 16px;
-    font-size: 13px;
+    font-size: var(--sim-fs);
     line-height: 1.6;
 }
 
@@ -169,8 +204,8 @@
 }
 
 .sim-create-view label {
-    font-size: 13px;
-    color: var(--SmartThemeBodyColor, #bbb);
+    font-size: var(--sim-fs);
+    color: var(--sim-text);
     font-weight: 600;
 }
 
@@ -179,11 +214,11 @@
 .sim-prompt-textarea {
     width: 100%;
     padding: 9px 12px;
-    border: 1px solid var(--SmartThemeBorderColor, #444);
-    border-radius: 8px;
-    background: var(--SmartThemeBlurTintColor);
-    color: var(--SmartThemeBodyColor, #ddd);
-    font-size: 13px;
+    border: 1px solid var(--sim-line);
+    border-radius: var(--sim-radius);
+    background: var(--sim-bg);
+    color: var(--sim-text);
+    font-size: var(--sim-fs);
     transition: border-color 0.15s ease;
     margin-bottom: 0;
     box-sizing: border-box;
@@ -194,7 +229,7 @@
 .sim-saved-prompts-select:focus,
 .sim-prompt-textarea:focus {
     outline: none;
-    border-color: var(--SmartThemeQuoteColor, #7c83ff);
+    border-color: var(--sim-accent);
 }
 
 .sim-prompt-textarea {
@@ -206,7 +241,7 @@
 
 .sim-prompt-textarea::placeholder,
 .sim-prompt-search::placeholder {
-    color: var(--SmartThemeEmColor, #888);
+    color: var(--sim-text-dim);
 }
 
 .sim-prompt-textarea-lg {
@@ -224,28 +259,28 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 13px;
-    color: var(--SmartThemeBodyColor, #ddd);
+    font-size: var(--sim-fs);
+    color: var(--sim-text);
     cursor: pointer;
     padding: 8px 4px;
-    border-radius: 6px;
+    border-radius: var(--sim-radius);
     transition: background 0.15s ease;
     box-sizing: border-box;
 }
 
 
 .sim-checkbox-label input[type="checkbox"] {
-    accent-color: var(--SmartThemeQuoteColor, #7c83ff);
+    accent-color: var(--sim-accent);
     flex-shrink: 0;
 }
 
 .sim-checkbox-label input[type="checkbox"] {
-    accent-color: var(--SmartThemeQuoteColor, #7c83ff);
+    accent-color: var(--sim-accent);
 }
 
 .sim-create-hint {
-    font-size: 11px;
-    color: var(--SmartThemeEmColor, #999);
+    font-size: var(--sim-fs-s);
+    color: var(--sim-text-dim);
     font-style: italic;
 }
 
@@ -256,15 +291,15 @@
 }
 
 .sim-btn {
-    padding: 6px 12px;
-    border: 1px solid var(--SmartThemeBorderColor, #555);
-    border-radius: 7px;
+    padding: 4px 12px;
+    border: 1px solid var(--sim-line);
+    border-radius: var(--sim-radius);
     cursor: pointer;
-    font-size: 12px;
+    font-size: var(--sim-fs);
     font-weight: 400;
     transition: border-color 0.15s ease;
-    background: var(--white30a, rgba(255, 255, 255, 0.1));
-    color: var(--SmartThemeBodyColor, #ddd);
+    background: transparent;
+    color: var(--sim-text);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -272,31 +307,33 @@
     white-space: nowrap;
     box-sizing: border-box;
     flex-shrink: 0;
+    min-height: 32px;
 }
 
 .sim-btn:hover {
-    border-color: var(--SmartThemeQuoteColor, #7c83ff);
+    border-color: var(--sim-accent);
 }
 
 .sim-btn-primary {
-    background: transparent;
-    color: var(--SmartThemeQuoteColor, #7c83ff);
-    border-color: var(--SmartThemeQuoteColor, #7c83ff);
-    font-weight: 500;
+    background: var(--sim-fill);
+    color: var(--sim-text);
+    border-color: color-mix(in srgb, var(--sim-accent) 55%, transparent);
+    font-weight: 600;
 }
 
 .sim-btn-primary:hover {
-    background: var(--SmartThemeBotMesBlurTintColor);
+    background: var(--sim-fill);
+    border-color: var(--sim-accent);
 }
 
 .sim-btn-danger {
-    color: #ff6b6b;
-    border-color: #ff6b6b66;
+    color: var(--sim-danger);
+    border-color: var(--sim-danger-soft);
 }
 
 .sim-btn-danger:hover {
-    background: var(--SmartThemeBotMesBlurTintColor);
-    border-color: #ff6b6b;
+    background: var(--sim-danger-soft);
+    border-color: var(--sim-danger);
 }
 
 .sim-btn:disabled {
@@ -323,21 +360,22 @@
 
 .sim-more-btn {
     height: 100%;
-    min-width: 44px;
-    padding: 0 12px;
-    border: 1px solid var(--SmartThemeBorderColor, #555);
-    border-radius: 10px;
-    background: var(--white30a, rgba(255, 255, 255, 0.05));
-    color: var(--SmartThemeBodyColor, #ddd);
+    min-width: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--sim-line);
+    border-radius: var(--sim-radius);
+    background: transparent;
+    color: var(--sim-text);
     cursor: pointer;
-    font-size: 15px;
+    font-size: var(--sim-fs-l);
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    min-height: 36px;
 }
 
 .sim-more-btn:hover {
-    border-color: var(--SmartThemeQuoteColor, #7c83ff);
+    border-color: var(--sim-accent);
 }
 
 .sim-more-menu {
@@ -346,10 +384,9 @@
     right: 0;
     min-width: 160px;
     padding: 6px;
-    border: 1px solid var(--SmartThemeBorderColor, #444);
-    border-radius: 10px;
-    background: var(--SmartThemeBlurTintColor, #1a1a2e);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    border: 1px solid var(--sim-line);
+    border-radius: var(--sim-radius);
+    background: var(--sim-bg);
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -368,21 +405,21 @@
     min-height: 42px;
     padding: 8px 12px;
     border: none;
-    border-radius: 7px;
+    border-radius: var(--sim-radius);
     background: transparent;
-    color: var(--SmartThemeBodyColor, #ddd);
-    font-size: 13px;
+    color: var(--sim-text);
+    font-size: var(--sim-fs);
     text-align: left;
     cursor: pointer;
     white-space: nowrap;
 }
 
 .sim-more-item:hover {
-    background: var(--white30a, rgba(255, 255, 255, 0.1));
+    background: var(--sim-fill);
 }
 
 .sim-more-item-danger {
-    color: #ff6b6b;
+    color: var(--sim-danger);
 }
 
 .sim-more-item i {
@@ -398,23 +435,24 @@
 
 /* ---- Small Button ---- */
 .sim-btn-sm {
-    padding: 3px 8px;
-    font-size: 10px;
-    border-radius: 5px;
+    padding: 4px 10px;
+    font-size: var(--sim-fs-s);
+    border-radius: var(--sim-radius);
+    min-height: 32px;
 }
 
 /* ---- Detail View ---- */
 .sim-detail-view {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 8px;
 }
 
 .sim-detail-prompt-box {
-    padding: 12px;
-    border: 1px solid var(--SmartThemeBorderColor, #444);
-    border-radius: 8px;
-    background: var(--SmartThemeUserMesBlurTintColor, rgba(124, 131, 255, 0.05));
+    padding: 0;
+    border: 1px solid var(--sim-line);
+    border-radius: var(--sim-radius);
+    background: var(--sim-surface);
 }
 
 .sim-prompt-toggle {
@@ -432,13 +470,13 @@
 }
 
 .sim-prompt-arrow {
-    font-size: 10px;
+    font-size: var(--sim-fs-s);
     transition: transform 0.2s;
     margin-right: 4px;
 }
 
 .sim-settings-arrow {
-    font-size: 10px;
+    font-size: var(--sim-fs-s);
 }
 
 .sim-prompt-toggle[open] .sim-prompt-arrow {
@@ -449,25 +487,33 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 6px;
+    margin-bottom: 0;
+    padding: 0 10px;
+    min-height: 36px;
+    box-sizing: border-box;
+    gap: 8px;
 }
 
 .sim-detail-prompt-label {
-    font-size: 12px;
-    color: var(--SmartThemeQuoteColor, #7c83ff);
+    font-size: var(--sim-fs);
+    color: var(--sim-text-dim);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
 }
 
 .sim-detail-prompt-text {
-    font-size: 13px;
-    color: var(--SmartThemeBodyColor, #ddd);
+    font-size: var(--sim-fs);
+    color: var(--sim-text);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     word-break: break-word;
     max-width: 100%;
     line-height: 1.5;
+    padding: 0 10px 10px;
 }
 
 /* ---- Edit Prompt ---- */
@@ -475,32 +521,31 @@
     width: 100%;
     min-height: 40vh;
     padding: 10px;
-    border: 1px solid var(--SmartThemeQuoteColor, #7c83ff);
-    border-radius: 6px;
-    background: var(--SmartThemeBlurTintColor, #0d1117);
-    color: var(--SmartThemeBodyColor, #ddd);
-    font-size: 13px;
+    border: 1px solid var(--sim-accent);
+    border-radius: var(--sim-radius);
+    background: var(--sim-bg);
+    color: var(--sim-text);
+    font-size: var(--sim-fs);
     resize: vertical;
     font-family: inherit;
     line-height: 1.5;
-    margin-top: 8px;
+    margin-top: 6px;
 }
 
 .sim-edit-prompt-textarea:focus {
     outline: none;
-    border-color: var(--SmartThemeQuoteColor, #7c83ff);
-    box-shadow: 0 0 0 2px rgba(124, 131, 255, 0.15);
+    border-color: var(--sim-accent);
 }
 
 .sim-edit-response-textarea {
     width: 100%;
     min-height: 50vh;
     padding: 10px;
-    border: 1px solid var(--SmartThemeQuoteColor, #7c83ff);
-    border-radius: 6px;
-    background: var(--SmartThemeBlurTintColor, #0d1117);
-    color: var(--SmartThemeBodyColor, #ddd);
-    font-size: 13px;
+    border: 1px solid var(--sim-accent);
+    border-radius: var(--sim-radius);
+    background: var(--sim-bg);
+    color: var(--sim-text);
+    font-size: var(--sim-fs);
     resize: vertical;
     font-family: inherit;
     line-height: 1.6;
@@ -508,8 +553,7 @@
 
 .sim-edit-response-textarea:focus {
     outline: none;
-    border-color: var(--SmartThemeQuoteColor, #7c83ff);
-    box-shadow: 0 0 0 2px rgba(124, 131, 255, 0.15);
+    border-color: var(--sim-accent);
 }
 
 .sim-edit-prompt-actions {
@@ -521,18 +565,18 @@
 
 /* ---- Response Area ---- */
 .sim-response-area {
-    border: 1px solid var(--SmartThemeBorderColor, #444);
-    border-radius: 8px;
-    padding: 16px;
-    min-height: 150px;
-    background: var(--SmartThemeBotMesBlurTintColor, rgba(255, 255, 255, 0.02));
+    border: 1px solid var(--sim-line);
+    border-radius: var(--sim-radius);
+    padding: 8px 12px 12px;
+    min-height: 120px;
+    background: var(--sim-surface);
 }
 
 .sim-response-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 10px;
+    margin-bottom: 4px;
 }
 
 .sim-response-actions-row {
@@ -548,52 +592,54 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    background-color: var(--SmartThemeBlurTintColor, #1a1a2e);
-    border: 1px solid var(--SmartThemeBorderColor, #444);
-    color: var(--SmartThemeBodyColor, #ddd);
-    filter: grayscale(0.5);
-    border-radius: 5px;
-    padding: 4px 7px;
+    background-color: transparent;
+    border: 1px solid var(--sim-line);
+    color: var(--sim-text);
+    border-radius: var(--sim-radius);
+    padding: 2px 8px;
     cursor: pointer;
-    font-size: 11px;
+    font-size: var(--sim-fs-s);
     transition: var(--animation-duration-2x, 0.2s);
     line-height: 1;
     white-space: nowrap;
     flex: 0 0 auto;
+    min-height: 26px;
 }
 
 .sim-btn-icon:not(:disabled):hover {
-    background-color: var(--white30a, rgba(255, 255, 255, 0.18));
-    border-color: var(--SmartThemeQuoteColor, #7c83ff);
-    color: var(--SmartThemeQuoteColor, #7c83ff);
+    background-color: var(--sim-fill-faint);
+    border-color: var(--sim-accent);
+    color: var(--sim-accent);
 }
 
 .sim-btn-icon-danger:not(:disabled):hover {
-    background-color: rgba(255, 107, 107, 0.18);
-    border-color: #ff6b6b;
-    color: #ff6b6b;
+    background-color: var(--sim-danger-soft);
+    border-color: var(--sim-danger);
+    color: var(--sim-danger);
 }
 
 .sim-response-nav {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 4px;
 }
 
 .sim-response-nav button {
     background: none;
-    border: 1px solid var(--SmartThemeBorderColor, #444);
-    color: var(--SmartThemeBodyColor, #ccc);
-    border-radius: 4px;
-    padding: 4px 8px;
+    border: 1px solid var(--sim-line);
+    color: var(--sim-text);
+    border-radius: var(--sim-radius);
+    padding: 2px 8px;
     cursor: pointer;
-    font-size: 12px;
+    font-size: var(--sim-fs);
     transition: all 0.2s;
+    min-width: 30px;
+    min-height: 28px;
 }
 
 .sim-response-nav button:hover {
-    border-color: var(--SmartThemeQuoteColor, #7c83ff);
-    color: var(--SmartThemeQuoteColor, #7c83ff);
+    border-color: var(--sim-accent);
+    color: var(--sim-accent);
 }
 
 .sim-response-nav button:disabled {
@@ -602,8 +648,8 @@
 }
 
 .sim-response-counter {
-    font-size: 12px;
-    color: var(--SmartThemeBodyColor, #888);
+    font-size: var(--sim-fs);
+    color: var(--sim-text);
 }
 
 /* ---- Response Text (inherits .mes_text theme styling) ---- */
@@ -616,7 +662,7 @@
 }
 
 .sim-response-text.loading {
-    color: var(--SmartThemeBodyColor, #888);
+    color: var(--sim-text);
     font-style: italic;
 }
 
@@ -628,8 +674,8 @@
 /* ---- Thinking Block ---- */
 .sim-thinking-block {
     margin-bottom: 10px;
-    border: 1px solid var(--SmartThemeBorderColor, #333);
-    border-radius: 6px;
+    border: 1px solid var(--sim-line);
+    border-radius: var(--sim-radius);
     overflow: hidden;
 }
 
@@ -639,8 +685,8 @@
     gap: 6px;
     padding: 8px 12px;
     cursor: pointer;
-    font-size: 12px;
-    color: var(--SmartThemeEmColor, #999);
+    font-size: var(--sim-fs);
+    color: var(--sim-text-dim);
     background: transparent;
     user-select: none;
     list-style: none;
@@ -651,12 +697,12 @@
 }
 
 .sim-thinking-summary i.fa-brain {
-    font-size: 11px;
+    font-size: var(--sim-fs-s);
 }
 
 .sim-thinking-arrow {
     margin-left: auto;
-    font-size: 10px;
+    font-size: var(--sim-fs-s);
     transition: transform 0.2s;
 }
 
@@ -666,10 +712,10 @@
 
 .sim-thinking-content {
     padding: 10px 14px;
-    font-size: 12px;
+    font-size: var(--sim-fs);
     line-height: 1.6;
-    color: var(--SmartThemeEmColor, #999);
-    border-top: 1px solid var(--SmartThemeBorderColor, #333);
+    color: var(--sim-text-dim);
+    border-top: 1px solid var(--sim-line);
     max-height: 300px;
     overflow-y: auto;
     white-space: pre-wrap;
@@ -681,7 +727,7 @@
 
 /* ---- Translation ---- */
 .sim-translate-btn i.fa-language {
-    font-size: 14px;
+    font-size: var(--sim-fs-l);
 }
 
 .sim-detail-actions {
@@ -705,14 +751,14 @@
     bottom: 20px;
     right: 20px;
     padding: 12px 20px;
-    background: var(--SmartThemeQuoteColor, #7c83ff);
-    color: #fff;
-    border-radius: 8px;
-    font-size: 13px;
+    background: var(--sim-bg);
+    color: var(--sim-text);
+    border-radius: var(--sim-radius);
+    font-size: var(--sim-fs);
     z-index: 10000;
     cursor: pointer;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
     animation: sim-slide-in 0.3s ease;
+    border: 1px solid var(--sim-accent);
 }
 
 @keyframes sim-slide-in {
@@ -736,7 +782,7 @@
 }
 
 .sim-content::-webkit-scrollbar-thumb {
-    background: var(--SmartThemeBorderColor, #555);
+    background: var(--sim-line);
     border-radius: 3px;
 }
 
@@ -751,14 +797,14 @@
 }
 
 .sim-global-title {
-    font-size: 15px;
+    font-size: var(--sim-fs-l);
     font-weight: 600;
-    color: var(--SmartThemeBodyColor, #eee);
+    color: var(--sim-text);
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding-bottom: 8px;
-    border-bottom: 1px solid var(--SmartThemeBorderColor, #333);
+    border-bottom: 1px solid var(--sim-line);
     margin-bottom: 4px;
 }
 
@@ -782,28 +828,28 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 11px 14px;
-    border: none;
-    border-radius: 10px;
+    padding: 8px 12px;
+    border: 1px solid var(--sim-line);
+    border-radius: var(--sim-radius);
     cursor: pointer;
     transition: background 0.15s ease, border-color 0.15s ease;
-    background: var(--SmartThemeBotMesBlurTintColor);
+    background: var(--sim-surface);
     box-sizing: border-box;
 }
 
 
 .sim-global-chat-name {
-    font-size: 13px;
+    font-size: var(--sim-fs);
     font-weight: 600;
-    color: var(--SmartThemeBodyColor, #ddd);
+    color: var(--sim-text);
     display: flex;
     align-items: center;
     gap: 8px;
 }
 
 .sim-global-chat-name i {
-    color: var(--SmartThemeQuoteColor, #7c83ff);
-    font-size: 12px;
+    color: var(--sim-accent);
+    font-size: var(--sim-fs);
 }
 
 .sim-global-chat-meta {
@@ -813,17 +859,17 @@
 }
 
 .sim-global-chat-meta i {
-    font-size: 10px;
-    color: var(--SmartThemeBodyColor, #666);
+    font-size: var(--sim-fs-s);
+    color: var(--sim-text);
 }
 
 .sim-global-chat-count {
-    font-size: 11px;
-    color: var(--SmartThemeBodyColor, #888);
-    background: var(--SmartThemeBlurTintColor, transparent);
-    border: 1px solid var(--SmartThemeBorderColor, #444);
+    font-size: var(--sim-fs-s);
+    color: var(--sim-text);
+    background: var(--sim-bg);
+    border: 1px solid var(--sim-line);
     padding: 2px 8px;
-    border-radius: 10px;
+    border-radius: var(--sim-pill);
 }
 
 .sim-global-item {
@@ -836,17 +882,17 @@
     align-items: center;
     gap: 6px;
     padding: 4px 12px;
-    background: rgba(124, 131, 255, 0.1);
-    border: 1px solid rgba(124, 131, 255, 0.2);
-    border-radius: 20px;
-    font-size: 12px;
+    background: var(--sim-fill);
+    border: 1px solid var(--sim-fill);
+    border-radius: 999px;
+    font-size: var(--sim-fs);
     font-weight: 600;
-    color: var(--SmartThemeQuoteColor, #7c83ff);
+    color: var(--sim-accent);
     align-self: flex-start;
 }
 
 .sim-global-chat-badge i {
-    font-size: 11px;
+    font-size: var(--sim-fs-s);
 }
 
 /* 모아보기 상세 하단 안내 — 여기서는 수정이 안 된다는 걸 알려준다 */
@@ -855,17 +901,17 @@
     align-items: center;
     gap: 6px;
     padding: 8px 10px;
-    border-radius: 6px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    font-size: 11px;
+    border-radius: var(--sim-radius);
+    background: var(--sim-fill-faint);
+    border: 1px solid var(--sim-fill-faint);
+    font-size: var(--sim-fs-s);
     line-height: 1.5;
-    color: var(--SmartThemeBodyColor, #aaa);
+    color: var(--sim-text);
     opacity: 0.75;
 }
 
 .sim-readonly-note i {
-    font-size: 11px;
+    font-size: var(--sim-fs-s);
     opacity: 0.8;
 }
 
@@ -882,7 +928,6 @@
         height: 100%;
         max-height: 100%;
         border-radius: 0;
-        box-shadow: none;
     }
 
     .sim-header {
@@ -921,12 +966,12 @@
 
     .sim-btn {
         padding: 7px 12px;
-        font-size: 12px;
+        font-size: var(--sim-fs);
     }
 
     .sim-btn-sm {
         padding: 3px 8px;
-        font-size: 10px;
+        font-size: var(--sim-fs-s);
     }
 
     .sim-create-actions {
@@ -971,26 +1016,25 @@
 }
 
 .sim-dialog-box {
-    background: var(--SmartThemeBlurTintColor, #1a1a2e);
-    border: none;
-    border-radius: 28px;
-    padding: 28px 24px 20px;
+    background: var(--sim-bg);
+    border: 1px solid var(--sim-line);
+    border-radius: var(--sim-radius);
+    padding: 20px 18px 16px;
     min-width: 280px;
     max-width: 340px;
     text-align: center;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
 .sim-dialog-title {
-    font-size: 15px;
+    font-size: var(--sim-fs-l);
     font-weight: 600;
-    color: var(--SmartThemeBodyColor, #eee);
+    color: var(--sim-text);
     margin-bottom: 8px;
 }
 
 .sim-dialog-desc {
-    font-size: 12px;
-    color: var(--SmartThemeBodyColor, #999);
+    font-size: var(--sim-fs);
+    color: var(--sim-text);
     margin-bottom: 16px;
 }
 
@@ -1003,7 +1047,7 @@
 .sim-dialog-buttons .sim-btn {
     flex: 1;
     padding: 8px 12px;
-    font-size: 12px;
+    font-size: var(--sim-fs);
 }
 
 /* ---- Revision (통제광) ---- */
@@ -1011,11 +1055,11 @@
     width: 100%;
     min-height: 100px;
     padding: 10px;
-    border: 1px solid var(--SmartThemeBorderColor, #444);
-    border-radius: 6px;
-    background: var(--SmartThemeBlurTintColor, #0d1117);
-    color: var(--SmartThemeBodyColor, #ddd);
-    font-size: 13px;
+    border: 1px solid var(--sim-line);
+    border-radius: var(--sim-radius);
+    background: var(--sim-bg);
+    color: var(--sim-text);
+    font-size: var(--sim-fs);
     resize: vertical;
     font-family: inherit;
     line-height: 1.5;
@@ -1039,15 +1083,16 @@
 
 /* 파트별 액션 버튼 */
 .sim-part-actions {
-    display: flex;
-    justify-content: flex-end;
+    display: none;
+    justify-content: flex-start;
     gap: 4px;
-    padding: 2px 0;
+    padding: 0 0 8px;
+    flex-wrap: wrap;
 }
 
 .sim-btn-icon-sm {
-    font-size: 11px !important;
-    padding: 2px 5px !important;
+    font-size: var(--sim-fs-s) !important;
+    padding: 2px 8px !important;
     min-width: unset !important;
 }
 
@@ -1059,17 +1104,6 @@
    Sim Manager v2 — Minimal Mobile-First
    Telegram / Notion 스타일: 단순, 기능적, ST 변수 기반
    ============================================ */
-
-#sim-manager-panel {
-    --sim-accent: var(--SmartThemeQuoteColor, #7c83ff);
-    --sim-surface: var(--SmartThemeBotMesBlurTintColor);
-    --sim-surface-alt: var(--SmartThemeBlurTintColor);
-    --sim-border: var(--SmartThemeBorderColor, #444);
-    --sim-label: var(--SmartThemeEmColor, #888);
-    --sim-pad: 14px;
-    --sim-gap: 10px;
-    --sim-radius: 10px;
-}
 
 /* ---- Card ---- */
 .sim-card {
@@ -1092,7 +1126,7 @@
 }
 
 .sim-card-title {
-    font-size: 11px;
+    font-size: var(--sim-fs-s);
     font-weight: 600;
     color: var(--sim-label);
     text-transform: uppercase;
@@ -1115,7 +1149,7 @@
 }
 
 .sim-field > label {
-    font-size: 11px;
+    font-size: var(--sim-fs-s);
     color: var(--sim-label);
     font-weight: 600;
     text-transform: uppercase;
@@ -1150,8 +1184,8 @@
 .sim-drawer > summary::-webkit-details-marker { display: none; }
 
 .sim-drawer-title {
-    font-size: 13px;
-    color: var(--SmartThemeBodyColor, #ddd);
+    font-size: var(--sim-fs);
+    color: var(--sim-text);
     font-weight: 500;
     display: flex;
     align-items: center;
@@ -1160,13 +1194,13 @@
 
 .sim-drawer-title > i.fa-solid {
     color: var(--sim-accent);
-    font-size: 12px;
+    font-size: var(--sim-fs);
     width: 14px;
     text-align: center;
 }
 
 .sim-drawer-arrow {
-    font-size: 10px;
+    font-size: var(--sim-fs-s);
     color: var(--sim-label);
     transition: transform 0.2s ease;
     flex-shrink: 0;
@@ -1202,7 +1236,7 @@
     border-color: transparent;
     color: var(--sim-accent);
     padding: 6px 8px;
-    font-size: 13px;
+    font-size: var(--sim-fs);
 }
 
 .sim-create-toolbar .sim-btn:hover {
@@ -1217,7 +1251,7 @@
 
 .sim-footer .sim-btn {
     padding: 8px 16px;
-    font-size: 13px;
+    font-size: var(--sim-fs);
 }
 
 .sim-create-actions .sim-btn-primary {
@@ -1290,9 +1324,9 @@
 .sim-detail-title {
     flex: 1;
     min-width: 0;
-    font-size: 13px;
+    font-size: var(--sim-fs);
     font-weight: 600;
-    color: var(--SmartThemeBodyColor, #eee);
+    color: var(--sim-text);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1303,17 +1337,16 @@
     flex: 1;
     min-width: 0;
     padding: 5px 8px;
-    border: 1px solid var(--SmartThemeQuoteColor, #7c83ff);
-    border-radius: 6px;
-    background: var(--SmartThemeBlurTintColor, #0d1117);
-    color: var(--SmartThemeBodyColor, #ddd);
-    font-size: 13px;
+    border: 1px solid var(--sim-accent);
+    border-radius: var(--sim-radius);
+    background: var(--sim-bg);
+    color: var(--sim-text);
+    font-size: var(--sim-fs);
     font-weight: 600;
 }
 
 .sim-title-edit-input:focus {
     outline: none;
-    box-shadow: 0 0 0 2px rgba(124, 131, 255, 0.15);
 }
 
 /* ============================================
@@ -1327,7 +1360,7 @@
     margin: 14px 0 8px;
     font-size: calc(var(--mainFontSize) * 0.95);
     font-weight: 600;
-    color: var(--SmartThemeQuoteColor, #7c83ff);
+    color: var(--sim-accent);
 }
 
 .sim-settings-title:first-child {
@@ -1345,7 +1378,7 @@
 .sim-settings-label {
     display: block;
     font-size: calc(var(--mainFontSize) * 0.85);
-    color: var(--SmartThemeEmColor, #aaa);
+    color: var(--sim-text-dim);
     margin-bottom: 4px;
 }
 
@@ -1364,7 +1397,7 @@
 
 .sim-settings-hint {
     font-size: calc(var(--mainFontSize) * 0.75);
-    color: var(--SmartThemeEmColor, #888);
+    color: var(--sim-text-dim);
     line-height: 1.5;
     margin: 0 0 10px;
 }
@@ -1404,24 +1437,24 @@
     justify-content: center;
     aspect-ratio: 1 / 1;
     padding: 0;
-    border: 1px solid var(--SmartThemeBorderColor, #444);
-    border-radius: 6px;
-    background: var(--SmartThemeBlurTintColor, #0d1117);
-    color: var(--SmartThemeBodyColor, #ddd);
-    font-size: 16px;
+    border: 1px solid var(--sim-line);
+    border-radius: var(--sim-radius);
+    background: var(--sim-bg);
+    color: var(--sim-text);
+    font-size: var(--sim-fs-l);
     cursor: pointer;
     transition: border-color 0.15s, background 0.15s, transform 0.1s;
 }
 
 .sim-icon-option:hover {
-    border-color: var(--SmartThemeQuoteColor, #7c83ff);
+    border-color: var(--sim-accent);
     transform: translateY(-1px);
 }
 
 .sim-icon-option.selected {
-    border-color: var(--SmartThemeQuoteColor, #7c83ff);
-    background: rgba(124, 131, 255, 0.18);
-    box-shadow: 0 0 0 1px var(--SmartThemeQuoteColor, #7c83ff) inset;
+    border-color: var(--sim-accent);
+    background: var(--sim-fill);
+    box-shadow: 0 0 0 1px var(--sim-accent) inset;
 }
 
 /* ============================================
@@ -1429,7 +1462,7 @@
    ============================================ */
 
 .sim-multisend-allrow {
-    border-bottom: 1px solid var(--SmartThemeBorderColor, #444);
+    border-bottom: 1px solid var(--sim-line);
     padding-bottom: 6px;
     margin-bottom: 4px;
 }
@@ -1437,11 +1470,11 @@
 .sim-multisend-list {
     max-height: 220px;
     overflow-y: auto;
-    border: 1px solid var(--SmartThemeBorderColor, #444);
-    border-radius: 6px;
+    border: 1px solid var(--sim-line);
+    border-radius: var(--sim-radius);
     padding: 6px;
     margin-top: 6px;
-    background: var(--SmartThemeBlurTintColor, #0d1117);
+    background: var(--sim-bg);
 }
 
 .sim-multisend-item {
@@ -1449,8 +1482,8 @@
 }
 
 .sim-multisend-cur {
-    color: var(--SmartThemeQuoteColor, #7c83ff);
-    font-size: 11px;
+    color: var(--sim-text-dim);
+    font-size: var(--sim-fs-s);
     margin-left: 4px;
 }
 
@@ -1461,11 +1494,10 @@
     min-width: 290px;
     max-width: 360px;
     padding: 14px 16px;
-    background: var(--SmartThemeBlurTintColor, #1a1a2e);
-    border: 1px solid var(--SmartThemeBorderColor, #444);
-    border-radius: 10px;
-    color: var(--SmartThemeBodyColor, #eee);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    background: var(--sim-bg);
+    border: 1px solid var(--sim-line);
+    border-radius: var(--sim-radius);
+    color: var(--sim-text);
     z-index: 100000;
     animation: sim-slide-in 0.3s ease;
 }
@@ -1486,7 +1518,7 @@
 }
 
 .sim-ms-status {
-    font-size: 13px;
+    font-size: var(--sim-fs);
     opacity: 0.9;
     margin-bottom: 8px;
     word-break: break-all;
@@ -1494,7 +1526,7 @@
 
 .sim-ms-bar {
     height: 6px;
-    background: var(--SmartThemeBorderColor, #444);
+    background: var(--sim-line);
     border-radius: 3px;
     overflow: hidden;
 }
@@ -1502,7 +1534,7 @@
 #sim-ms-bar-fill {
     height: 100%;
     width: 0%;
-    background: var(--SmartThemeQuoteColor, #7c83ff);
+    background: var(--sim-accent);
     transition: width 0.3s ease;
 }
 
@@ -1531,9 +1563,9 @@
 }
 
 .sim-preview-box {
-    background: var(--SmartThemeBlurTintColor, #1a1a2e);
-    border: 1px solid var(--SmartThemeBorderColor, #444);
-    border-radius: 14px;
+    background: var(--sim-bg);
+    border: 1px solid var(--sim-line);
+    border-radius: var(--sim-radius);
     width: 900px;
     max-width: 100%;
     height: 100%;
@@ -1541,19 +1573,18 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
 }
 
 .sim-preview-head {
     padding: 12px 16px 10px;
-    border-bottom: 1px solid var(--SmartThemeBorderColor, #444);
+    border-bottom: 1px solid var(--sim-line);
     flex: 0 0 auto;
 }
 
 .sim-preview-title {
-    font-size: 15px;
+    font-size: var(--sim-fs-l);
     font-weight: 600;
-    color: var(--SmartThemeBodyColor, #eee);
+    color: var(--sim-text);
     margin-bottom: 8px;
 }
 
@@ -1564,11 +1595,11 @@
 }
 
 .sim-preview-chip {
-    font-size: 11px;
+    font-size: var(--sim-fs-s);
     padding: 3px 8px;
-    border-radius: 10px;
-    background: rgba(124, 131, 255, 0.15);
-    color: var(--SmartThemeQuoteColor, #9aa0ff);
+    border-radius: var(--sim-pill);
+    background: var(--sim-fill);
+    color: var(--sim-text);
     white-space: nowrap;
 }
 
@@ -1578,7 +1609,7 @@
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
-    border-bottom: 1px solid var(--SmartThemeBorderColor, #444);
+    border-bottom: 1px solid var(--sim-line);
     flex: 0 0 auto;
 }
 
@@ -1586,23 +1617,23 @@
     flex: 1 1 160px;
     min-width: 0;
     padding: 6px 10px;
-    border: 1px solid var(--SmartThemeBorderColor, #444);
-    border-radius: 6px;
-    background: var(--SmartThemeBlurTintColor, #0d1117);
-    color: var(--SmartThemeBodyColor, #ddd);
-    font-size: 12px;
+    border: 1px solid var(--sim-line);
+    border-radius: var(--sim-radius);
+    background: var(--sim-bg);
+    color: var(--sim-text);
+    font-size: var(--sim-fs);
     box-sizing: border-box;
 }
 
 .sim-preview-search-info {
-    font-size: 11px;
-    color: var(--SmartThemeQuoteColor, #9aa0ff);
+    font-size: var(--sim-fs-s);
+    color: var(--sim-text-dim);
     white-space: nowrap;
 }
 
 .sim-btn-mini {
     padding: 5px 9px !important;
-    font-size: 11px !important;
+    font-size: var(--sim-fs-s) !important;
     white-space: nowrap;
 }
 
@@ -1616,14 +1647,14 @@
 
 .sim-preview-empty {
     text-align: center;
-    color: #888;
-    font-size: 12px;
+    color: var(--sim-text-dim);
+    font-size: var(--sim-fs);
     padding: 24px 0;
 }
 
 .sim-preview-msg {
-    border: 1px solid var(--SmartThemeBorderColor, #444);
-    border-radius: 8px;
+    border: 1px solid var(--sim-line);
+    border-radius: var(--sim-radius);
     margin-bottom: 8px;
     overflow: hidden;
 }
@@ -1633,74 +1664,76 @@
     align-items: center;
     gap: 6px;
     padding: 7px 10px;
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--sim-fill-faint);
     cursor: pointer;
-    font-size: 11px;
+    font-size: var(--sim-fs-s);
     flex-wrap: wrap;
 }
 
 .sim-preview-role {
     padding: 2px 7px;
-    border-radius: 8px;
+    border-radius: var(--sim-pill);
     font-weight: 600;
     text-transform: uppercase;
-    font-size: 10px;
-    background: #444;
-    color: #ddd;
+    font-size: var(--sim-fs-s);
+    background: transparent;
+    color: var(--sim-text);
     flex: 0 0 auto;
+    border: 1px solid var(--sim-line);
 }
 
 .sim-preview-role-system {
-    background: rgba(124, 131, 255, 0.25);
-    color: #9aa0ff;
+    background: var(--sim-fill);
+    color: var(--sim-text);
 }
 
 .sim-preview-role-user {
-    background: rgba(76, 175, 125, 0.25);
-    color: #6fd39d;
+    background: transparent;
+    color: var(--sim-text);
 }
 
 .sim-preview-role-assistant {
-    background: rgba(230, 162, 60, 0.25);
-    color: #e6a23c;
+    background: var(--sim-text);
+    color: var(--sim-bg);
+    border-color: var(--sim-text);
 }
 
 .sim-preview-label {
-    color: var(--SmartThemeBodyColor, #ddd);
+    color: var(--sim-text);
     font-weight: 600;
     word-break: break-word;
 }
 
 .sim-preview-name {
-    color: #888;
+    color: var(--sim-text-dim);
 }
 
 .sim-preview-size {
-    color: #777;
+    color: var(--sim-text-dim);
     margin-left: auto;
     flex: 0 0 auto;
 }
 
 .sim-preview-hitcount {
-    color: #e6a23c;
+    color: var(--sim-warn);
     font-weight: 600;
     flex: 0 0 auto;
 }
 
 .sim-preview-caret {
-    color: #777;
-    font-size: 10px;
+    color: var(--sim-text-dim);
+    font-size: var(--sim-fs-s);
     flex: 0 0 auto;
 }
 
 .sim-preview-msg-body {
     padding: 9px 11px;
-    font-size: 12px;
+    font-size: var(--sim-fs);
     line-height: 1.6;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     word-break: break-word;
-    color: var(--SmartThemeBodyColor, #ccc);
+    color: var(--sim-text);
     font-family: var(--monoFontFamily, monospace);
 }
 
@@ -1712,14 +1745,14 @@
 }
 
 .sim-preview-hit {
-    background: rgba(230, 162, 60, 0.45);
+    background: color-mix(in srgb, var(--sim-warn) 45%, transparent);
     color: inherit;
     border-radius: 2px;
 }
 
 .sim-preview-foot {
     padding: 10px 16px;
-    border-top: 1px solid var(--SmartThemeBorderColor, #444);
+    border-top: 1px solid var(--sim-line);
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -1740,7 +1773,6 @@
         max-height: none;
         border-radius: 0;
         border: none;
-        box-shadow: none;
     }
 
     .sim-preview-head {
@@ -1749,7 +1781,7 @@
     }
 
     .sim-preview-title {
-        font-size: 14px;
+        font-size: var(--sim-fs-l);
         margin-bottom: 6px;
     }
 
@@ -1768,7 +1800,7 @@
     }
 
     .sim-preview-msg-head {
-        font-size: 10.5px;
+        font-size: var(--sim-fs-s);
         gap: 5px;
     }
 
@@ -1804,8 +1836,8 @@
 }
 
 .sim-lore-status {
-    font-size: 12px;
-    color: var(--SmartThemeQuoteColor, #7c83ff);
+    font-size: var(--sim-fs);
+    color: var(--sim-text-dim);
     margin-bottom: 12px;
     text-align: center;
 }
@@ -1815,19 +1847,20 @@
 }
 
 .sim-lore-warn {
-    font-size: 11px;
+    font-size: var(--sim-fs-s);
     line-height: 1.5;
-    color: #e0a800;
-    background: rgba(224, 168, 0, 0.1);
-    border-radius: 10px;
+    color: var(--sim-text);
+    background: transparent;
+    border-radius: var(--sim-radius);
     padding: 8px 10px;
     margin-top: 8px;
+    border: 1px solid var(--sim-warn);
 }
 
 .sim-lore-hint {
-    font-size: 11px;
+    font-size: var(--sim-fs-s);
     line-height: 1.45;
-    color: var(--SmartThemeBodyColor, #999);
+    color: var(--sim-text);
     opacity: 0.75;
 }
 
@@ -1839,7 +1872,7 @@
     width: 100%;
     min-height: 160px;
     resize: vertical;
-    font-size: 13px;
+    font-size: var(--sim-fs);
     line-height: 1.5;
 }
 
@@ -1868,12 +1901,12 @@
     height: auto;
     margin: 0;
     padding: 9px 12px;
-    border: 1px solid var(--SmartThemeBorderColor, #444);
-    border-radius: 8px;
-    background: var(--SmartThemeBlurTintColor);
-    color: var(--SmartThemeBodyColor, #ddd);
+    border: 1px solid var(--sim-line);
+    border-radius: var(--sim-radius);
+    background: var(--sim-bg);
+    color: var(--sim-text);
     font-family: inherit;
-    font-size: 13px;
+    font-size: var(--sim-fs);
     line-height: 1.4;
     transition: border-color 0.15s ease;
 }
@@ -1882,7 +1915,7 @@
 .sim-dialog-box-form input.text_pole:focus,
 .sim-dialog-box-form textarea.text_pole:focus {
     outline: none;
-    border-color: var(--SmartThemeQuoteColor, #7c83ff);
+    border-color: var(--sim-accent);
 }
 
 /* 숫자 입력은 다른 칸만큼 넓을 이유가 없다 */
@@ -1894,9 +1927,9 @@
 .sim-anchor-row {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 8px;
-    font-size: 11px;
+    gap: 6px;
+    margin-bottom: 0;
+    font-size: var(--sim-fs-s);
     opacity: 0.75;
 }
 
@@ -1922,4 +1955,312 @@
     align-items: center;
     gap: 4px;
     margin-right: auto;
+}
+
+/* ---- 행 hover ---- */
+.sim-item:hover,
+.sim-global-chat-item:hover {
+    background: var(--sim-fill-faint);
+}
+
+/* ---- 작은 조각들 (예전 인라인 스타일) ---- */
+.sim-empty-icon {
+    display: block;
+    font-size: 28px;
+    margin-bottom: 12px;
+    opacity: 0.3;
+}
+
+.sim-muted-note {
+    font-size: var(--sim-fs-s);
+    font-weight: 400;
+    color: var(--sim-text-dim);
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.sim-section-label {
+    font-size: var(--sim-fs);
+    font-weight: 600;
+    color: var(--sim-accent-text);
+}
+
+.sim-back-btn {
+    align-self: flex-start;
+}
+
+.sim-dialog-note {
+    font-size: var(--sim-fs);
+    color: var(--sim-text);
+    margin: 0 0 10px;
+}
+
+.sim-dialog-note-dim {
+    font-size: var(--sim-fs-s);
+    color: var(--sim-text-dim);
+    margin: 6px 0 0;
+}
+
+.sim-pm-search {
+    margin-bottom: 8px;
+}
+
+.sim-empty-compact {
+    padding: 10px;
+}
+
+/* ---- 상세 뷰: 설정 요약/편집 ---- */
+.sim-detail-settings-head {
+    cursor: pointer;
+    margin-bottom: 0;
+}
+
+.sim-detail-settings-head .sim-detail-prompt-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 400;
+}
+
+.sim-detail-settings-edit {
+    flex-direction: column;
+    gap: 8px;
+    padding: 4px 10px 10px;
+}
+
+.sim-detail-settings-edit label:not(.sim-checkbox-label) {
+    display: block;
+    font-size: var(--sim-fs-s);
+    color: var(--sim-text-dim);
+    margin-bottom: 4px;
+}
+
+.sim-detail-settings-edit .sim-checkbox-label {
+    padding: 4px 0;
+}
+
+.sim-summary-on b {
+    text-decoration: none;
+}
+
+/* ---- 점세개 메뉴 (상세 뷰) ---- */
+.sim-response-header .sim-response-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sim-more-btn-sm {
+    min-width: 30px;
+    min-height: 28px;
+    padding: 0 8px;
+    font-size: var(--sim-fs);
+}
+
+.sim-more-menu-up {
+    top: auto;
+    bottom: calc(100% + 6px);
+    left: 0;
+    right: auto;
+}
+
+/* ---- 상세 뷰 푸터 ---- */
+.sim-detail-actions {
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: flex-start;
+}
+
+.sim-detail-actions .sim-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 36px;
+    padding: 4px 8px;
+}
+
+.sim-detail-actions .sim-more-wrap {
+    flex: 0 0 auto;
+}
+
+/* ---- 파트 머리줄: 버전 넘기기 + 도구 열기 ---- */
+/* 오른쪽 위에 띄워서 본문 첫 줄 옆에 붙는다. 따로 한 줄을 차지하지 않는다. */
+.sim-part-head {
+    position: relative;
+    float: right;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 4px 8px;
+}
+
+.sim-response-part::after {
+    content: "";
+    display: block;
+    clear: both;
+}
+
+.sim-part-toggle {
+    border-color: transparent;
+    color: var(--sim-text-dim);
+    padding: 0 6px !important;
+    min-height: 26px;
+}
+
+.sim-part-open > .sim-part-head .sim-part-toggle {
+    border-color: var(--sim-line);
+    background-color: var(--sim-fill);
+    color: var(--sim-text);
+}
+
+.sim-part-open > .sim-part-head > .sim-part-actions {
+    display: flex;
+}
+
+/* 파트 도구: ⋯ 밑에 뜨는 메뉴 */
+.sim-part-head > .sim-part-actions {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    z-index: 20;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 2px;
+    min-width: 150px;
+    padding: 4px;
+    border: 1px solid var(--sim-line);
+    border-radius: var(--sim-radius);
+    background: var(--sim-bg);
+}
+
+.sim-part-head > .sim-part-actions .sim-btn-icon {
+    justify-content: flex-start;
+    gap: 10px;
+    width: 100%;
+    min-height: 36px;
+    padding: 4px 10px !important;
+    border-color: transparent;
+    font-size: var(--sim-fs) !important;
+}
+
+.sim-part-head > .sim-part-actions .sim-btn-icon i {
+    width: 16px;
+    text-align: center;
+}
+
+/* ---- 설정: 강조색 ---- */
+.sim-accent-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 4px 0 8px;
+}
+
+.sim-accent-row input[type="color"] {
+    width: 44px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid var(--sim-line);
+    border-radius: var(--sim-radius);
+    background: transparent;
+}
+
+.sim-accent-row .sim-settings-hint {
+    margin: 0;
+}
+
+/* 생성 중 '취소'로 바뀐 주 버튼 */
+.sim-btn-primary.sim-btn-danger {
+    background: transparent;
+    color: var(--sim-danger);
+    border-color: var(--sim-danger);
+    opacity: 1;
+}
+
+/* ---- 상세 뷰: 요청 + 설정을 한 상자에 ---- */
+.sim-detail-meta {
+    border: 1px solid var(--sim-line);
+    border-radius: var(--sim-radius);
+}
+
+.sim-detail-meta > .sim-detail-prompt-box {
+    border: 0;
+    border-radius: 0;
+}
+
+.sim-detail-meta > .sim-detail-prompt-box + .sim-detail-prompt-box {
+    border-top: 1px solid var(--sim-line);
+}
+
+.sim-detail-prompt-box > .sim-detail-prompt-label,
+.sim-detail-prompt-box > .sim-edit-prompt-textarea,
+.sim-detail-prompt-box > .sim-edit-prompt-actions {
+    margin-left: 10px;
+    margin-right: 10px;
+}
+
+.sim-detail-prompt-box > .sim-detail-prompt-label {
+    padding-top: 8px;
+}
+
+.sim-detail-prompt-box > .sim-edit-prompt-textarea {
+    width: calc(100% - 20px);
+    box-sizing: border-box;
+}
+
+.sim-detail-prompt-box > .sim-edit-prompt-actions {
+    margin-bottom: 10px;
+}
+
+.sim-detail-prompt-header .sim-btn-icon {
+    border-color: transparent;
+}
+
+/* 설정 요약은 한 줄. 넘치면 말줄임, 전체 값은 펼치면 보인다 */
+.sim-detail-settings-head .sim-detail-prompt-label {
+    flex: 1;
+    min-width: 0;
+}
+
+#sim-detail-settings-summary {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.sim-anchor-row .sim-btn-icon {
+    border-color: transparent;
+}
+
+@media (max-width: 768px) {
+    .sim-content {
+        padding: 10px;
+    }
+
+    .sim-footer {
+        padding: 6px 10px;
+        padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .sim-btn {
+        padding: 4px 10px;
+    }
+
+    .sim-response-nav button {
+        padding: 2px 8px;
+    }
+
+    .sim-global-chat-item {
+        padding: 8px 12px;
+    }
+}
+
+.sim-prompt-arrow,
+.sim-settings-arrow {
+    margin-right: 0;
+    width: 10px;
+    text-align: center;
 }

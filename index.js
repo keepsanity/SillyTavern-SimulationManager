@@ -43,6 +43,7 @@ import {
     getDisplayIcon,
     getDefaultInjectPosition,
     normalizeLoreDepth,
+    applyAccentColor,
 } from './config.js';
 import { S } from './state.js';
 import { purgeLeakedSimGhosts } from './generation.js';
@@ -159,6 +160,7 @@ function offerBranchSimCleanup() {
 
 (async function init() {
     ensureSettings();
+    applyAccentColor();
     try {
         await initPromptStorage();
         await initCustomPresetStorage();
@@ -223,6 +225,24 @@ function offerBranchSimCleanup() {
                 renderIconGrid();
                 applyBranding();
             });
+        }
+
+        // 강조색: 테마 따라가기 / 직접 지정
+        const accentToggle = document.getElementById('sim-accent-custom-toggle');
+        const accentInput = document.getElementById('sim-accent-color');
+        if (accentToggle && accentInput) {
+            const stored = extension_settings[EXTENSION_NAME].accentColor;
+            accentToggle.checked = !!stored;
+            accentInput.value = stored || '#7c83ff';
+            accentInput.disabled = !stored;
+            const commit = () => {
+                extension_settings[EXTENSION_NAME].accentColor = accentToggle.checked ? accentInput.value : '';
+                accentInput.disabled = !accentToggle.checked;
+                saveSettingsDebounced();
+                applyAccentColor();
+            };
+            accentToggle.addEventListener('change', commit);
+            accentInput.addEventListener('input', commit);
         }
 
         const toggle = document.getElementById('sim-notifications-toggle');

@@ -77,7 +77,7 @@ export function renderDetailView() {
     let promptBoxContent;
     if (S.isEditingPrompt) {
         promptBoxContent = `
-            <div class="sim-detail-prompt-label">시뮬 요청 <span style="font-size:10px; color:#888;">(수정 중)</span></div>
+            <div class="sim-detail-prompt-label">시뮬 요청 <span class="sim-muted-note">(수정 중)</span></div>
             <textarea class="sim-edit-prompt-textarea" id="sim-edit-prompt-input">${escapeHtml(normalizePromptText(sim.promptText))}</textarea>
             <div class="sim-edit-prompt-actions">
                 <button class="sim-btn" id="sim-edit-cancel">취소</button>
@@ -130,48 +130,48 @@ export function renderDetailView() {
     const swapBits = [];
     if (sim.swapCharUser) swapBits.push('{{char}}↔{{user}}');
     if (sim.swapPronouns) swapBits.push('대명사');
-    if (swapBits.length) summaryParts.push(`<span style="color:var(--SmartThemeQuoteColor, #7c83ff);">✓ 스왑: <b>${swapBits.join(' + ')}</b></span>`);
+    if (swapBits.length) summaryParts.push(`<span class="sim-summary-on">✓ 스왑: <b>${swapBits.join(' + ')}</b></span>`);
     const aliasLabel = getAliasSummary(sim);
     if (aliasLabel) summaryParts.push(aliasLabel);
 
     const settingsBoxContent = `
-        <div class="sim-detail-prompt-header" id="sim-edit-settings-btn" style="cursor:pointer;">
-            <div class="sim-detail-prompt-label" style="display:flex; align-items:center; gap:6px;">
+        <div class="sim-detail-prompt-header sim-detail-settings-head" id="sim-edit-settings-btn">
+            <div class="sim-detail-prompt-label">
                 <i class="fa-solid fa-chevron-right sim-settings-arrow" id="sim-settings-arrow"></i>
-                <span id="sim-detail-settings-summary">⚙ ${summaryParts.join(' / ')}</span>
+                <span id="sim-detail-settings-summary">${summaryParts.join(' · ')}</span>
             </div>
         </div>
-        <div class="sim-detail-settings-edit" id="sim-detail-settings-edit" style="display:none; padding:8px 4px 4px; flex-direction:column; gap:8px;">
+        <div class="sim-detail-settings-edit" id="sim-detail-settings-edit" style="display:none;">
             <div>
-                <label style="font-size:11px;">프리셋</label>
+                <label>프리셋</label>
                 <select class="sim-saved-prompts-select" id="sim-detail-preset-select"></select>
             </div>
             ${togglesEnabledForDetail ? `
             <div>
-                <label style="font-size:11px;">토글 프리셋</label>
+                <label>토글 프리셋</label>
                 <select class="sim-saved-prompts-select" id="sim-detail-toggle-preset-select"></select>
             </div>
             ` : ''}
             <div>
-                <label style="font-size:11px;">주입 위치</label>
+                <label>주입 위치</label>
                 <select class="sim-saved-prompts-select" id="sim-detail-position-select">
                     ${positionSelectOptions}
                 </select>
             </div>
-            <label class="sim-checkbox-label" style="display:flex; align-items:center; gap:6px; font-size:12px;">
+            <label class="sim-checkbox-label">
                 <input type="checkbox" id="sim-detail-swap-charuser" ${sim.swapCharUser ? 'checked' : ''} />
                 <span>{{char}} ↔ {{user}} 교체</span>
             </label>
-            <label class="sim-checkbox-label" style="display:flex; align-items:center; gap:6px; font-size:12px;">
+            <label class="sim-checkbox-label">
                 <input type="checkbox" id="sim-detail-swap-pronouns" ${sim.swapPronouns ? 'checked' : ''} />
                 <span>대명사 교체 (he/she, him/her, ...)</span>
             </label>
             <div>
-                <label style="font-size:11px;">{{char}} 대신 쓸 단어</label>
+                <label>{{char}} 대신 쓸 단어</label>
                 <input type="text" class="sim-prompt-search" id="sim-detail-char-alias" placeholder="비우면 원래 이름" />
             </div>
             <div>
-                <label style="font-size:11px;">{{user}} 대신 쓸 단어</label>
+                <label>{{user}} 대신 쓸 단어</label>
                 <input type="text" class="sim-prompt-search" id="sim-detail-user-alias" placeholder="비우면 원래 이름" />
             </div>
         </div>`;
@@ -185,33 +185,37 @@ export function renderDetailView() {
             ${titleBlock}
         </div>
 
-        <div class="sim-detail-prompt-box">
-            ${promptBoxContent}
-        </div>
-
-        <div class="sim-detail-prompt-box">
-            ${settingsBoxContent}
+        <div class="sim-detail-meta">
+            <div class="sim-detail-prompt-box">
+                ${promptBoxContent}
+            </div>
+            <div class="sim-detail-prompt-box">
+                ${settingsBoxContent}
+            </div>
         </div>
 
         <div class="sim-response-area">
             <div class="sim-response-header">
-                <span style="font-size:12px; font-weight:600; color:var(--SmartThemeQuoteColor, #7c83ff);">응답</span>
+                <span class="sim-section-label">응답</span>
                 ${responseCount > 0 ? `
-                <div class="sim-response-nav">
-                    <button id="sim-prev-response" ${currentIdx <= 0 ? 'disabled' : ''}><i class="fa-solid fa-chevron-left"></i></button>
-                    <span class="sim-response-counter">${currentIdx + 1} / ${responseCount}</span>
-                    <button id="sim-next-response" ${currentIdx >= responseCount - 1 ? 'disabled' : ''}><i class="fa-solid fa-chevron-right"></i></button>
+                <div class="sim-response-tools">
+                    <div class="sim-response-nav">
+                        <button id="sim-prev-response" aria-label="이전 답변" ${currentIdx <= 0 ? 'disabled' : ''}><i class="fa-solid fa-chevron-left"></i></button>
+                        <span class="sim-response-counter">${currentIdx + 1} / ${responseCount}</span>
+                        <button id="sim-next-response" aria-label="다음 답변" ${currentIdx >= responseCount - 1 ? 'disabled' : ''}><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                    <div class="sim-more-wrap">
+                        <button class="sim-more-btn sim-more-btn-sm" id="sim-response-more" aria-label="이 답변으로 할 일"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                        <div class="sim-more-menu hidden" id="sim-response-more-menu">
+                            <button class="sim-more-item" id="sim-new-chat-btn"><i class="fa-solid fa-comment-dots"></i> 새 챗으로 시작</button>
+                            <button class="sim-more-item" id="sim-insert-chat-btn"><i class="fa-solid fa-file-import"></i> 기존 챗에 삽입</button>
+                            <button class="sim-more-item" id="sim-lorebook-btn"><i class="fa-solid fa-book"></i> 로어북 엔트리로</button>
+                            ${responseCount > 1 ? `<button class="sim-more-item sim-more-item-danger" id="sim-delete-response"><i class="fa-solid fa-xmark"></i> 이 답변 삭제</button>` : ''}
+                        </div>
+                    </div>
                 </div>
                 ` : ''}
             </div>
-            ${responseCount > 0 ? `
-            <div class="sim-response-actions-row">
-                <button class="sim-btn-icon" id="sim-new-chat-btn" title="이 응답으로 새 챗 시작"><i class="fa-solid fa-comment-dots"></i> 새 챗</button>
-                <button class="sim-btn-icon" id="sim-insert-chat-btn" title="이 응답을 기존 챗에 삽입"><i class="fa-solid fa-file-import"></i> 기존 챗</button>
-                <button class="sim-btn-icon" id="sim-lorebook-btn" title="이 응답을 요약해 로어북 엔트리로"><i class="fa-solid fa-book"></i> 로어북</button>
-                ${responseCount > 1 ? `<button class="sim-btn-icon sim-btn-icon-danger" id="sim-delete-response" title="이 답변 삭제"><i class="fa-solid fa-xmark"></i> 삭제</button>` : ''}
-            </div>
-            ` : ''}
             ${renderAnchorRow(sim, currentIdx, chat)}
             <div class="sim-response-text mes_text ${responseCount === 0 ? 'loading' : ''}" id="sim-response-display">
                 ${responseCount === 0 ? '아직 응답이 없습니다...' : renderResponseParts(sim, currentIdx, S.editingPartIdx, false)}
@@ -227,15 +231,24 @@ export function renderDetailView() {
         footer.classList.remove('hidden');
         footer.innerHTML = `
         <div class="sim-detail-actions">
-            <button class="sim-btn sim-btn-sm sim-btn-danger" id="sim-delete-sim"><i class="fa-solid fa-trash"></i> 삭제</button>
-            ${S.unsavedChatKey === getCurrentChatKey() ? '<button class="sim-btn sim-btn-sm" id="sim-retry-save">저장 재시도</button>' : ''}
-            ${responseCount > 0 ? `<button class="sim-btn sim-btn-sm" id="sim-continue"><i class="fa-solid fa-forward"></i> 이어쓰기</button>` : ''}
-            ${responseCount > 0 ? `<button class="sim-btn sim-btn-sm" id="sim-continue-dir"><i class="fa-solid fa-signs-post"></i> OOC</button>` : ''}
-            <button class="sim-btn sim-btn-sm sim-btn-primary" id="sim-regenerate"><i class="fa-solid fa-rotate-right"></i> 재생성</button>
+            <div class="sim-more-wrap">
+                <button class="sim-more-btn" id="sim-detail-more" aria-label="이 시뮬 관리"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                <div class="sim-more-menu sim-more-menu-up hidden" id="sim-detail-more-menu">
+                    <button class="sim-more-item sim-more-item-danger" id="sim-delete-sim"><i class="fa-solid fa-trash"></i> 시뮬 삭제</button>
+                </div>
+            </div>
+            ${S.unsavedChatKey === getCurrentChatKey() ? '<button class="sim-btn" id="sim-retry-save">저장 재시도</button>' : ''}
+            <button class="sim-btn${responseCount > 0 ? '' : ' sim-btn-primary'}" id="sim-regenerate"><i class="fa-solid fa-rotate-right"></i> 재생성</button>
+            ${responseCount > 0 ? `<button class="sim-btn" id="sim-continue-dir"><i class="fa-solid fa-signs-post"></i> OOC</button>` : ''}
+            ${responseCount > 0 ? `<button class="sim-btn sim-btn-primary" id="sim-continue"><i class="fa-solid fa-forward"></i> 이어쓰기</button>` : ''}
         </div>`;
     }
 
     // 이벤트 바인딩
+    const guard = replaceDetailGuard();
+    setupMoreMenu('sim-response-more', 'sim-response-more-menu', guard);
+    setupMoreMenu('sim-detail-more', 'sim-detail-more-menu', guard);
+    closePartToolsOnOutsideClick(guard);
     document.getElementById('sim-retry-save')?.addEventListener('click', async (event) => {
         event.currentTarget.disabled = true;
         try {
@@ -253,7 +266,7 @@ export function renderDetailView() {
             const action = event.target.closest('button, [data-action], #sim-edit-settings-btn');
             if (action) { event.preventDefault(); event.stopImmediatePropagation(); }
         }
-    }, { capture: true, once: false, signal: replaceDetailGuard() });
+    }, { capture: true, once: false, signal: guard });
     document.getElementById('sim-back-to-list')?.addEventListener('click', goToList);
 
     // 설정 박스: 모든 변경 즉시 반영
@@ -347,10 +360,10 @@ export function renderDetailView() {
         const bits = [];
         if (sim.swapCharUser) bits.push('{{char}}↔{{user}}');
         if (sim.swapPronouns) bits.push('대명사');
-        if (bits.length) parts.push(`<span style="color:var(--SmartThemeQuoteColor, #7c83ff);">✓ 스왑: <b>${bits.join(' + ')}</b></span>`);
+        if (bits.length) parts.push(`<span class="sim-summary-on">✓ 스왑: <b>${bits.join(' + ')}</b></span>`);
         const aliasLbl = getAliasSummary(sim);
         if (aliasLbl) parts.push(aliasLbl);
-        target.innerHTML = `⚙ ${parts.join(' / ')}`;
+        target.innerHTML = parts.join(' · ');
     };
 
     function fillDetailPresetOptions() {
@@ -479,6 +492,9 @@ export function renderDetailView() {
             const key = String(currentIdx);
 
             switch (action) {
+                case 'part-menu':
+                    togglePartTools(btn);
+                    break;
                 case 'part-edit':
                     S.editingPartIdx = partIdx;
                     renderDetailView();
@@ -617,6 +633,43 @@ function replaceDetailGuard() {
     return detailGuard.signal;
 }
 
+/** 점세개 버튼으로 메뉴를 여닫는다. 항목을 누르거나 바깥을 누르면 닫힌다. */
+function setupMoreMenu(btnId, menuId, signal) {
+    const btn = document.getElementById(btnId);
+    const menu = document.getElementById(menuId);
+    if (!btn || !menu) return;
+    btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.querySelectorAll('#sim-manager-panel .sim-more-menu').forEach(m => { if (m !== menu) m.classList.add('hidden'); });
+        menu.classList.toggle('hidden');
+    });
+    menu.addEventListener('click', () => menu.classList.add('hidden'));
+    document.getElementById('sim-manager-panel')?.addEventListener('click', (e) => {
+        if (!menu.contains(e.target) && !btn.contains(e.target)) menu.classList.add('hidden');
+    }, { signal });
+}
+
+/** 파트 도구 메뉴는 항목이나 바깥을 누르면 닫힌다. */
+function closePartToolsOnOutsideClick(signal) {
+    document.getElementById('sim-manager-panel')?.addEventListener('click', (e) => {
+        if (e.target.closest('.sim-part-toggle')) return;
+        document.querySelectorAll('#sim-manager-panel .sim-part-open').forEach(p => p.classList.remove('sim-part-open'));
+    }, { signal });
+}
+
+/**
+ * 파트 도구 줄을 여닫는다. 한 번에 하나만 열린다.
+ * @returns {boolean} 열렸는지
+ */
+export function togglePartTools(toggleBtn) {
+    const part = toggleBtn.closest('.sim-response-part');
+    if (!part) return false;
+    const open = !part.classList.contains('sim-part-open');
+    part.parentElement?.querySelectorAll('.sim-part-open').forEach(p => p.classList.remove('sim-part-open'));
+    part.classList.toggle('sim-part-open', open);
+    return open;
+}
+
 /**
  * 이 답변을 받았을 때 채팅이 어디까지였는지 한 줄로. liveChat 을 주면 지금 위치를 다시 찾아 이동 버튼을 붙인다.
  * @param {object} sim
@@ -714,7 +767,7 @@ export function renderResponseParts(sim, responseIdx, currentEditPart = null, is
                     <button class="sim-btn-icon sim-btn-icon-sm" data-action="part-translate" data-part="${partIdx}" title="${S.showTranslated ? '원문 보기' : '번역 보기'}"><i class="fa-solid fa-language"></i> ${S.showTranslated ? '원문' : '번역'}</button>
                     <button class="sim-btn-icon sim-btn-icon-sm" data-action="part-retranslate" data-part="${partIdx}" title="재번역"><i class="fa-solid fa-rotate-right"></i> 재번역</button>`;
             } else {
-                translateBtn = `<button class="sim-btn-icon sim-btn-icon-sm" data-action="part-translate" data-part="${partIdx}" title="번역"><i class="fa-solid fa-language"></i></button>`;
+                translateBtn = `<button class="sim-btn-icon sim-btn-icon-sm" data-action="part-translate" data-part="${partIdx}"><i class="fa-solid fa-language"></i> 번역</button>`;
             }
         }
         // 모아보기(isGlobal)는 읽기 전용 — 내용을 바꾸는 버튼은 내보내지 않는다.
@@ -725,24 +778,29 @@ export function renderResponseParts(sim, responseIdx, currentEditPart = null, is
         const viewTranslationBtn = hasTranslation
             ? `<button class="sim-btn-icon sim-btn-icon-sm" data-action="part-view-translation" data-part="${partIdx}" title="${S.showTranslated ? '원문 보기' : '번역 보기'}"><i class="fa-solid fa-language"></i> ${S.showTranslated ? '원문' : '번역'}</button>`
             : '';
-        const actions = isGlobal
+        // 도구는 평소엔 접혀 있고 ⋯ 를 눌러야 펼쳐진다. 버전 넘기기는 상태 표시라 항상 보인다.
+        const tools = isGlobal
             ? `<div class="sim-part-actions">
-            ${variantNav}
             ${viewTranslationBtn}
-            <button class="sim-btn-icon sim-btn-icon-sm" data-action="part-copy" data-part="${partIdx}" title="복사"><i class="fa-solid fa-copy"></i></button>
+            <button class="sim-btn-icon sim-btn-icon-sm" data-action="part-copy" data-part="${partIdx}"><i class="fa-solid fa-copy"></i> 복사</button>
         </div>`
             : `<div class="sim-part-actions">
-            ${variantNav}
-            <button class="sim-btn-icon sim-btn-icon-sm" data-action="part-edit" data-part="${partIdx}" title="수정"><i class="fa-solid fa-pen"></i></button>
-            <button class="sim-btn-icon sim-btn-icon-sm" data-action="part-revision" data-part="${partIdx}" title="통제광"><i class="fa-solid fa-wand-magic-sparkles"></i></button>
-            <button class="sim-btn-icon sim-btn-icon-sm" data-action="part-copy" data-part="${partIdx}" title="복사"><i class="fa-solid fa-copy"></i></button>
+            <button class="sim-btn-icon sim-btn-icon-sm" data-action="part-edit" data-part="${partIdx}"><i class="fa-solid fa-pen"></i> 수정</button>
+            <button class="sim-btn-icon sim-btn-icon-sm" data-action="part-revision" data-part="${partIdx}"><i class="fa-solid fa-wand-magic-sparkles"></i> 통제광</button>
+            <button class="sim-btn-icon sim-btn-icon-sm" data-action="part-copy" data-part="${partIdx}"><i class="fa-solid fa-copy"></i> 복사</button>
             ${translateBtn}
-            ${isCont && partIdx === parts.length - 1 ? `<button class="sim-btn-icon sim-btn-icon-sm" data-action="part-regenerate" data-part="${partIdx}" title="이 파트 재생성"><i class="fa-solid fa-rotate-right"></i></button>` : ''}
-            ${isCont ? `<button class="sim-btn-icon sim-btn-icon-sm sim-btn-icon-danger" data-action="part-delete" data-part="${partIdx}" title="삭제"><i class="fa-solid fa-xmark"></i></button>` : ''}
+            ${isCont && partIdx === parts.length - 1 ? `<button class="sim-btn-icon sim-btn-icon-sm" data-action="part-regenerate" data-part="${partIdx}"><i class="fa-solid fa-rotate-right"></i> 재생성</button>` : ''}
+            ${isCont ? `<button class="sim-btn-icon sim-btn-icon-sm sim-btn-icon-danger" data-action="part-delete" data-part="${partIdx}"><i class="fa-solid fa-xmark"></i> 삭제</button>` : ''}
+        </div>`;
+        // 도구는 ⋯ 밑에 뜨는 메뉴라 여닫아도 본문과 버튼 자리가 안 움직인다.
+        const head = `<div class="sim-part-head">
+            ${variantNav}
+            <button class="sim-btn-icon sim-btn-icon-sm sim-part-toggle" data-action="part-menu" data-part="${partIdx}" aria-label="이 파트 도구"><i class="fa-solid fa-ellipsis"></i></button>
+            ${tools}
         </div>`;
 
         return `<div class="sim-response-part" data-part-idx="${partIdx}">
-            ${actions}
+            ${head}
             <div class="sim-response-part-text">${renderResponseText(displayText)}</div>
         </div>`;
     }).join('');
@@ -764,5 +822,5 @@ function getAliasSummary(sim) {
     const bits = [];
     if (sim.charAlias) bits.push(`{{char}}→${escapeHtml(sim.charAlias)}`);
     if (sim.userAlias) bits.push(`{{user}}→${escapeHtml(sim.userAlias)}`);
-    return bits.length ? `<span style="color:var(--SmartThemeQuoteColor, #7c83ff);">✓ 이름: <b>${bits.join(', ')}</b></span>` : '';
+    return bits.length ? `<span class="sim-summary-on">✓ 이름: <b>${bits.join(', ')}</b></span>` : '';
 }
