@@ -163,6 +163,33 @@ export function appendContinuation(sim, responseIndex, text, direction = '', kin
     if (sim.translations) delete sim.translations[key];
 }
 
+/**
+ * Lay a run of chat messages into a sim as they were: user messages before the first reply become the request,
+ * the first reply the response, and every later exchange a talk turn (a reply with no user message before it
+ * extends the response). Empty messages are skipped.
+ * @param {Array<{mes?: string, is_user?: boolean}>} messages
+ * @returns {boolean} false when the run holds no reply to build on
+ */
+export function fillSimFromMessages(sim, messages) {
+    const list = (messages || []).filter(m => String(m?.mes ?? '').trim());
+    const firstReply = list.findIndex(m => !m.is_user);
+    if (firstReply === -1) return false;
+    const joined = items => items.map(m => m.mes).join('\n\n');
+    sim.promptText = joined(list.slice(0, firstReply));
+    sim.responses = [list[firstReply].mes];
+    sim.currentIndex = 0;
+    let said = [];
+    for (const message of list.slice(firstReply + 1)) {
+        if (message.is_user) { said.push(message); continue; }
+        if (said.length) appendContinuation(sim, 0, message.mes, joined(said), 'talk');
+        else appendContinuation(sim, 0, message.mes);
+        said = [];
+    }
+    // 답 없이 끝난 유저 메시지도 버리지 않는다
+    if (said.length) appendContinuation(sim, 0, '', joined(said), 'talk');
+    return true;
+}
+
 /** Variants of each continuation part, parallel to continuations: { texts, directions, current } or empty. */
 function getPartVariants(sim, responseIndex) {
     const key = String(responseIndex);

@@ -15,7 +15,9 @@ import {
 import { SlashCommandEnumValue, enumTypes } from '../../../slash-commands/SlashCommandEnumValue.js';
 import { commonEnumProviders, enumIcons } from '../../../slash-commands/SlashCommandCommonEnumsProvider.js';
 import { slashCommandReturnHelper } from '../../../slash-commands/SlashCommandReturnHelper.js';
-import { isTrueBoolean } from '../../../utils.js';
+import { isTrueBoolean, stringToRange } from '../../../utils.js';
+import { chat, is_send_press } from '../../../../script.js';
+import { captureRangeToSim, RANGE_AFTER_MODES } from './capture.js';
 import {
     DEBUG_PREFIX,
     SIM_POSITION_LABELS,
@@ -177,7 +179,101 @@ async function simCallback(args, unnamed) {
     return await slashCommandReturnHelper.doReturn(returnType, result.text ?? '');
 }
 
+const AFTER_LABELS = { hide: '채팅에서는 숨김 (기본)', delete: '채팅에서 삭제', keep: '채팅에 그대로 둠' };
+
+/** `/sim-capture 1-5` — 채팅 메시지 구간을 시뮬 하나로 옮긴다. */
+async function simCaptureCallback(args, unnamed) {
+    const quiet = isTrueBoolean(String(args?.quiet ?? 'false'));
+    const warn = (message) => { if (!quiet) toastr.warning(message, '시뮬 매니저'); return ''; };
+
+    const range = stringToRange(String(unnamed ?? '').trim(), 0, chat.length - 1);
+    if (!range) return warn('메시지 범위를 적어주세요. 예: /sim-capture 1-5');
+    const after = String(args?.after ?? 'hide').trim().toLowerCase();
+    if (!RANGE_AFTER_MODES.includes(after)) return warn(`after 는 ${RANGE_AFTER_MODES.join(' / ')} 중 하나여야 합니다.`);
+    if (S.simGenerating || S.multiSendRunning || S.isTranslating || is_send_press) return warn('생성이 끝난 뒤에 다시 시도해주세요.');
+
+    const chapterName = String(args?.chapter ?? '').trim();
+    const chapter = chapterName ? getChapters().find(c => c.name === chapterName) : null;
+    if (chapterName && !chapter) return warn(`'${chapterName}' 챕터가 없습니다.`);
+
+    try {
+        const sim = await captureRangeToSim({
+            start: range.start,
+            end: range.end,
+            after,
+            title: String(args?.title ?? ''),
+            chapterId: chapter?.id || '',
+        });
+        const count = range.end - range.start + 1;
+        const tail = after === 'delete' ? ' 채팅에서는 삭제했습니다.' : after === 'hide' ? ' 채팅에서는 숨겼습니다.' : '';
+        if (isTrueBoolean(String(args?.open ?? 'false'))) openPopupToSim(sim.id);
+        else if (!quiet) toastr.success(`메시지 ${count}개를 시뮬로 옮겼습니다.${tail}`, '시뮬 매니저', { timeOut: 4000, onclick: () => openPopupToSim(sim.id) });
+        return sim.id;
+    } catch (e) {
+        console.error(DEBUG_PREFIX, '/sim-capture 실패:', e);
+        if (!quiet) toastr.error(e.message || '시뮬로 옮기지 못했습니다.', '시뮬 매니저');
+        return '';
+    }
+}
+
 export function registerSlashCommands() {
+    SlashCommandParser.addCommandObject(SlashCommand.fromProps({
+        name: 'sim-capture',
+        helpString: `
+            <div>채팅 메시지 구간을 주고받은 그대로 시뮬 하나로 옮깁니다. 유저 메시지와 답이 대화 턴으로 들어갑니다.</div>
+            <div><code>after=</code> 로 채팅에 남은 원본을 숨길지(<code>hide</code>, 기본), 지울지(<code>delete</code>), 둘지(<code>keep</code>) 정합니다.</div>
+            <div><strong>예시:</strong></div>
+            <ul>
+                <li><pre><code class="language-stscript">/sim-capture 1-5</code></pre></li>
+                <li><pre><code class="language-stscript">/sim-capture after=delete title="옥상 장면" 12-20</code></pre></li>
+            </ul>
+        `,
+        callback: simCaptureCallback,
+        returns: '만든 시뮬의 id (실패하면 빈 값)',
+        namedArgumentList: [
+            SlashCommandNamedArgument.fromProps({
+                name: 'after',
+                description: '옮긴 뒤 채팅에 남은 원본 메시지 처리',
+                typeList: [ARGUMENT_TYPE.STRING],
+                defaultValue: 'hide',
+                enumList: RANGE_AFTER_MODES.map(v => new SlashCommandEnumValue(v, AFTER_LABELS[v], enumTypes.enum)),
+                forceEnum: true,
+            }),
+            SlashCommandNamedArgument.fromProps({
+                name: 'title',
+                description: '시뮬 제목 (비우면 첫 답 앞부분)',
+                typeList: [ARGUMENT_TYPE.STRING],
+            }),
+            SlashCommandNamedArgument.fromProps({
+                name: 'chapter',
+                description: '넣을 챕터 이름 (비우면 지금 챕터)',
+                typeList: [ARGUMENT_TYPE.STRING],
+                enumProvider: () => getChapters().map(c => new SlashCommandEnumValue(c.name, null, enumTypes.name)),
+            }),
+            SlashCommandNamedArgument.fromProps({
+                name: 'open',
+                description: '옮긴 뒤 팝업을 열어 그 시뮬로 이동',
+                typeList: [ARGUMENT_TYPE.BOOLEAN],
+                defaultValue: 'false',
+                enumList: commonEnumProviders.boolean('trueFalse')(),
+            }),
+            SlashCommandNamedArgument.fromProps({
+                name: 'quiet',
+                description: '완료·오류 토스트를 띄우지 않음',
+                typeList: [ARGUMENT_TYPE.BOOLEAN],
+                defaultValue: 'false',
+                enumList: commonEnumProviders.boolean('trueFalse')(),
+            }),
+        ],
+        unnamedArgumentList: [
+            SlashCommandArgument.fromProps({
+                description: '메시지 번호 범위 (예: 1-5) 또는 번호 하나',
+                typeList: [ARGUMENT_TYPE.RANGE, ARGUMENT_TYPE.NUMBER],
+                isRequired: true,
+            }),
+        ],
+    }));
+
     SlashCommandParser.addCommandObject(SlashCommand.fromProps({
         name: 'sim',
         helpString: `

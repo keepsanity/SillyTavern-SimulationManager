@@ -5,17 +5,23 @@ import {
     eventSource,
     event_types,
     chat,
+    chat_metadata,
+    reloadCurrentChat,
 } from '../../../../script.js';
+import { hideChatMessageRange } from '../../../chats.js';
 import { uuidv4 } from '../../../utils.js';
 import { SIM_SAVE_BTN_CLASS } from './constants.js';
 import { getDefaultInjectPosition } from './config.js';
 import { getCurrentPresetName } from './preset.js';
 import {
     addSim,
+    getSimulations,
+    getChapters,
     saveSimulations,
+    saveSimulationsVerified,
 } from './store.js';
 import { openPopupToSim } from './popup.js';
-import { makeChatAnchor, setResponseAnchor } from './responseData.js';
+import { makeChatAnchor, setResponseAnchor, fillSimFromMessages } from './responseData.js';
 
 
 /**
@@ -67,6 +73,68 @@ export function captureMessageToSim(mesId) {
             onclick: () => openPopupToSim(sim.id),
         });
     }
+}
+
+export const RANGE_AFTER_MODES = ['hide', 'delete', 'keep'];
+
+/**
+ * 채팅 메시지 한 구간을 주고받은 그대로 시뮬 하나로 옮긴다.
+ * @param {object} opts
+ * @param {number} opts.start 첫 메시지 번호
+ * @param {number} opts.end 마지막 메시지 번호 (포함)
+ * @param {'hide'|'delete'|'keep'} [opts.after='hide'] 옮긴 뒤 채팅에 남은 원본을 어떻게 할지
+ * @param {string} [opts.title] 시뮬 제목
+ * @param {string} [opts.chapterId] 넣을 챕터 (비우면 지금 챕터)
+ * @returns {Promise<object>} 만든 시뮬
+ */
+export async function captureRangeToSim({ start, end, after = 'hide', title = '', chapterId = '' }) {
+    if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end >= chat.length || start > end) {
+        throw new Error('메시지 범위가 올바르지 않습니다.');
+    }
+    if (!RANGE_AFTER_MODES.includes(after)) throw new Error(`after 는 ${RANGE_AFTER_MODES.join(' / ')} 중 하나여야 합니다.`);
+
+    const firstText = String(chat.slice(start, end + 1).find(m => !m.is_user && String(m.mes ?? '').trim())?.mes ?? '');
+    const snippet = firstText.replace(/\s+/g, ' ').trim().slice(0, 40);
+    const sim = {
+        id: `sim_${uuidv4()}`,
+        promptText: '',
+        promptName: `📥 ${snippet}${firstText.trim().length > 40 ? '…' : ''}`,
+        responses: [],
+        currentIndex: 0,
+        createdAt: Date.now(),
+        presetName: getCurrentPresetName(),
+        togglePresetName: '',
+        injectPosition: getDefaultInjectPosition(),
+        swapCharUser: false,
+        swapPronouns: false,
+        importedFrom: 'message',
+    };
+    if (!fillSimFromMessages(sim, chat.slice(start, end + 1))) throw new Error('이 범위에는 AI 메시지가 없습니다.');
+    if (title.trim()) sim.customTitle = title.trim();
+    // 지우면 구간 안 메시지는 사라지니, 그 바로 앞 메시지를 위치 표시로 삼는다
+    setResponseAnchor(sim, 0, makeChatAnchor(chat, after === 'delete' ? start - 1 : end));
+    addSim(sim);
+    if (chapterId && getChapters().some(c => c.id === chapterId)) sim.chapterId = chapterId;
+
+    if (after === 'delete') {
+        const removed = chat.splice(start, end - start + 1);
+        try {
+            await saveSimulationsVerified();
+        } catch (e) {
+            chat.splice(start, 0, ...removed);
+            const sims = getSimulations();
+            const at = sims.indexOf(sim);
+            if (at !== -1) sims.splice(at, 1);
+            throw e;
+        }
+        chat_metadata.tainted = true;
+        await eventSource.emit(event_types.MESSAGE_DELETED, chat.length);
+        await reloadCurrentChat();
+    } else {
+        saveSimulations();
+        if (after === 'hide') await hideChatMessageRange(start, end, false);
+    }
+    return sim;
 }
 
 /** 메시지 액션 버튼 줄에 '시뮬로 저장' 버튼 주입 (AI 메시지에만, 중복 방지) */
