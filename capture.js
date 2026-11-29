@@ -6,6 +6,7 @@ import {
     event_types,
     chat,
     chat_metadata,
+    getCurrentChatId,
     reloadCurrentChat,
 } from '../../../../script.js';
 import { hideChatMessageRange } from '../../../chats.js';
@@ -118,16 +119,19 @@ export async function captureRangeToSim({ start, end, after = 'hide', title = ''
 
     if (after === 'delete') {
         const removed = chat.splice(start, end - start + 1);
+        const wasTainted = chat_metadata.tainted;
+        chat_metadata.tainted = true;
         try {
             await saveSimulationsVerified();
         } catch (e) {
             chat.splice(start, 0, ...removed);
+            if (wasTainted === undefined) delete chat_metadata.tainted; else chat_metadata.tainted = wasTainted;
             const sims = getSimulations();
             const at = sims.indexOf(sim);
             if (at !== -1) sims.splice(at, 1);
             throw e;
         }
-        chat_metadata.tainted = true;
+        await shiftItemizedPrompts(start, end);
         await eventSource.emit(event_types.MESSAGE_DELETED, chat.length);
         await reloadCurrentChat();
     } else {
@@ -135,6 +139,18 @@ export async function captureRangeToSim({ start, end, after = 'hide', title = ''
         if (after === 'hide') await hideChatMessageRange(start, end, false);
     }
     return sim;
+}
+
+/** 지운 메시지의 프롬프트 기록을 버리고 뒤 메시지들의 번호를 당긴다. 이 기능이 없는 ST 에서는 건너뛴다. */
+async function shiftItemizedPrompts(start, end) {
+    try {
+        const { deleteItemizedPromptForMessage, saveItemizedPrompts } = await import('../../../itemized-prompts.js');
+        if (typeof deleteItemizedPromptForMessage !== 'function') return;
+        for (let id = end; id >= start; id--) deleteItemizedPromptForMessage(id);
+        await saveItemizedPrompts?.(getCurrentChatId());
+    } catch (e) {
+        console.warn('[SimManager] 프롬프트 기록 정리를 건너뜁니다:', e);
+    }
 }
 
 /** 메시지 액션 버튼 줄에 '시뮬로 저장' 버튼 주입 (AI 메시지에만, 중복 방지) */

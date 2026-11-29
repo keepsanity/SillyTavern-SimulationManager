@@ -16,7 +16,7 @@ import { SlashCommandEnumValue, enumTypes } from '../../../slash-commands/SlashC
 import { commonEnumProviders, enumIcons } from '../../../slash-commands/SlashCommandCommonEnumsProvider.js';
 import { slashCommandReturnHelper } from '../../../slash-commands/SlashCommandReturnHelper.js';
 import { isTrueBoolean, stringToRange } from '../../../utils.js';
-import { chat, is_send_press } from '../../../../script.js';
+import { chat, isGenerating } from '../../../../script.js';
 import { captureRangeToSim, RANGE_AFTER_MODES } from './capture.js';
 import {
     DEBUG_PREFIX,
@@ -190,7 +190,7 @@ async function simCaptureCallback(args, unnamed) {
     if (!range) return warn('메시지 범위를 적어주세요. 예: /sim-capture 1-5');
     const after = String(args?.after ?? 'hide').trim().toLowerCase();
     if (!RANGE_AFTER_MODES.includes(after)) return warn(`after 는 ${RANGE_AFTER_MODES.join(' / ')} 중 하나여야 합니다.`);
-    if (S.simGenerating || S.multiSendRunning || S.isTranslating || is_send_press) return warn('생성이 끝난 뒤에 다시 시도해주세요.');
+    if (S.simGenerating || S.multiSendRunning || S.isTranslating || isGenerating()) return warn('생성이 끝난 뒤에 다시 시도해주세요.');
 
     const chapterName = String(args?.chapter ?? '').trim();
     const chapter = chapterName ? getChapters().find(c => c.name === chapterName) : null;
