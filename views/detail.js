@@ -674,7 +674,8 @@ export function renderDetailView() {
     if (talkInput) {
         const fit = () => {
             talkInput.style.height = 'auto';
-            talkInput.style.height = `${Math.min(talkInput.scrollHeight, 140)}px`;
+            const border = talkInput.offsetHeight - talkInput.clientHeight;
+            talkInput.style.height = `${Math.min(talkInput.scrollHeight + border, 140)}px`;
         };
         talkInput.value = S.talkDrafts[sim.id] || '';
         fit();
