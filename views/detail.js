@@ -776,9 +776,10 @@ export function renderAnchorRow(sim, responseIdx, liveChat = null) {
     const gone = !!liveChat && !found;
     const number = found?.moved ? `#${found.index} (원래 #${anchor.index})` : `#${anchor.index}`;
     const who = anchor.name ? ` ${escapeHtml(anchor.name)}` : '';
-    const quote = anchor.snippet ? ` · ${escapeHtml(anchor.snippet)}` : '';
+    const quote = anchor.snippet && !gone ? ` · ${escapeHtml(anchor.snippet)}` : '';
+    const goneTag = gone ? '<span class="sim-anchor-tag">메시지 삭제됨</span>' : '';
     return `<div class="sim-anchor-row${gone ? ' sim-anchor-gone' : ''}">
-        <span class="sim-anchor-text"><i class="fa-solid fa-location-dot"></i> ${number}${who}${gone ? ' · 삭제됨' : ''}${quote}</span>
+        <span class="sim-anchor-text"><i class="fa-solid fa-location-dot"></i> ${number}${who}${quote}</span>${goneTag}
         ${found ? '<button class="sim-btn-icon sim-btn-icon-sm" id="sim-anchor-jump"><i class="fa-solid fa-arrow-up"></i> 이동</button>' : ''}
     </div>`;
 }

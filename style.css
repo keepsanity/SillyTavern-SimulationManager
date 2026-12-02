@@ -1863,7 +1863,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    margin-bottom: 0;
+    margin: 2px 0 10px;
     font-size: var(--sim-fs-s);
     opacity: 0.75;
 }
@@ -1880,8 +1880,17 @@
     flex-shrink: 0;
 }
 
-.sim-anchor-gone .sim-anchor-text {
-    text-decoration: line-through;
+.sim-anchor-gone {
+    opacity: 0.55;
+}
+
+.sim-anchor-tag {
+    flex-shrink: 0;
+    line-height: 1.5;
+    padding: 0 6px;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    font-size: 0.9em;
 }
 
 /* ---- 파트 버전 넘겨보기 ---- */
