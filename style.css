@@ -2459,6 +2459,11 @@
     margin-top: 6px;
 }
 
+.sim-detail-prompt-box > .text_pole.sim-edit-prompt-textarea {
+    margin-left: 10px;
+    margin-right: 10px;
+}
+
 .text_pole.sim-revision-textarea {
     margin-bottom: 12px;
 }

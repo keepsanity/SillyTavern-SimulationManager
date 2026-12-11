@@ -304,6 +304,18 @@ export function renderDetailView() {
         renderDetailView();
     });
 
+    const editPromptInput = document.getElementById('sim-edit-prompt-input');
+    if (editPromptInput) {
+        // 내용 길이만큼 키움 (줄어들 땐 그대로 둬서 스크롤이 튀지 않게)
+        const grow = () => {
+            const border = editPromptInput.offsetHeight - editPromptInput.clientHeight;
+            const need = editPromptInput.scrollHeight + border;
+            if (need > editPromptInput.offsetHeight) editPromptInput.style.height = `${need}px`;
+        };
+        grow();
+        editPromptInput.addEventListener('input', grow);
+    }
+
     document.getElementById('sim-edit-save')?.addEventListener('click', () => {
         const textarea = document.getElementById('sim-edit-prompt-input');
         if (!textarea) return;
