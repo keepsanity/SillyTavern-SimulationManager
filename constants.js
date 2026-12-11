@@ -128,6 +128,9 @@ export const LORE_SUMMARY_MAX_TOKENS = 8192;
 export const LORE_RESPONSE_PLACEHOLDER = '{{response}}';
 
 // 로어 엔트리 추출 프롬프트. LLM 에 나가는 지시문이라 영어로 쓴다.
+// {{language}} 자리에 번역 대상 언어가 들어간다
+export const TRANSLATION_PROMPT = 'Translate the following text into {{language}}. Output ONLY the translated text, without any additional commentary, explanation, or notes. Preserve the original formatting, line breaks, and markdown syntax exactly.';
+
 export const LORE_SUMMARY_PROMPT = `<lorebook_extraction_task priority="critical">
 <rule>You are extracting a lorebook entry from a simulation text. This is a DATA EXTRACTION task, NOT roleplay.</rule>
 <rule>Distill the durable, reusable facts: characters, places, objects, events, relationships, and rules of the world.</rule>

@@ -11,6 +11,7 @@ import {
     LORE_ACTIVATION_LABELS,
     LORE_POSITION_LABELS,
     LORE_DEFAULT_DEPTH,
+    TRANSLATION_PROMPT,
 } from './constants.js';
 import { normalizeSimPosition } from './utils.js';
 
@@ -27,6 +28,8 @@ const defaultSettings = {
     // 번역 설정
     translationEnabled: false,
     translationTargetLang: '한국어',
+    // null 이면 기본 지시, '' 이면 지시 없이 본문만
+    translationPrompt: null,
     translationCustomPrompt: '',
     translationProfileId: '',
     translationVertexAuthMode: 'express', // 'express' | 'full'
@@ -77,6 +80,12 @@ export function ensureSettings() {
     if (typeof s.translationEnabled !== 'boolean') s.translationEnabled = false;
     if (!s.translationTargetLang) s.translationTargetLang = '한국어';
     if (typeof s.translationCustomPrompt !== 'string') s.translationCustomPrompt = '';
+    // 예전 '추가 지시'는 기본 지시 뒤에 붙여 한 칸으로 합친다
+    if (s.translationPrompt !== null && typeof s.translationPrompt !== 'string') {
+        const old = s.translationCustomPrompt.trim();
+        s.translationPrompt = old ? `${TRANSLATION_PROMPT}\n\n${old}` : null;
+        s.translationCustomPrompt = '';
+    }
     if (typeof s.translationProfileId !== 'string') s.translationProfileId = '';
     if (typeof s.translationVertexAuthMode !== 'string' || s.translationVertexAuthMode === '') s.translationVertexAuthMode = 'express';
     if (typeof s.defaultInjectPosition !== 'string') s.defaultInjectPosition = 'depth_0';

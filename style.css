@@ -1299,61 +1299,202 @@
    확장 설정 패널 (Extensions 메뉴 내부 드로어)
    ============================================ */
 .sim-settings-body {
-    padding: 6px 2px 2px;
+    display: flex;
+    flex-direction: column;
+    padding: 4px 0 2px;
 }
 
-.sim-settings-title {
-    margin: 14px 0 8px;
-    font-size: calc(var(--mainFontSize) * 0.95);
+/* 자주 여는 두 화면은 접지 않고 맨 위에 */
+.sim-settings-quick {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+.sim-settings-quick .menu_button {
+    flex: 1;
+    margin: 0;
+    padding: 8px 6px;
+    justify-content: center;
+    gap: 6px;
+}
+
+/* 안쪽 서랍은 확장 목록의 그라데이션 머리줄과 달라야 한다: 배경 없이 작은 글씨 + 구분선 */
+.sim-settings-section {
+    border-bottom: 1px solid var(--sim-line);
+}
+
+.sim-settings-section:last-child {
+    border-bottom: 0;
+}
+
+#extensions_settings .sim-settings-section > .inline-drawer-toggle.inline-drawer-header,
+#extensions_settings2 .sim-settings-section > .inline-drawer-toggle.inline-drawer-header,
+.sim-settings-section > .inline-drawer-toggle.inline-drawer-header {
+    background: none;
+    border: 0;
+    border-radius: 6px;
+    margin: 0;
+    padding: 11px 6px;
+    filter: none;
+}
+
+#extensions_settings .sim-settings-section > .inline-drawer-toggle.inline-drawer-header:hover,
+#extensions_settings2 .sim-settings-section > .inline-drawer-toggle.inline-drawer-header:hover {
+    filter: none;
+    background-color: color-mix(in srgb, var(--SmartThemeBodyColor) 6%, transparent);
+}
+
+.sim-settings-section > .inline-drawer-header b {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     font-weight: 600;
+    font-size: var(--mainFontSize);
+}
+
+.sim-settings-section > .inline-drawer-header b i {
+    width: 1.2em;
+    text-align: center;
     color: var(--sim-accent);
 }
 
-.sim-settings-title:first-child {
-    margin-top: 0;
+/* 코어 아이콘(동그라미 화살표) 대신 작은 꺾쇠. 코어가 down/up 클래스를 바꿔 주니 회전만 */
+.sim-settings-section > .inline-drawer-header .inline-drawer-icon {
+    font-size: 0.9em;
+    opacity: 0.6;
+    transition: transform 0.2s ease;
 }
 
-.sim-settings-block {
-    margin-bottom: 10px;
+.sim-settings-section > .inline-drawer-header .inline-drawer-icon::before {
+    content: "\f078";
 }
 
-.sim-settings-block:last-child {
-    margin-bottom: 0;
+.sim-settings-section > .inline-drawer-header .inline-drawer-icon.up {
+    transform: rotate(180deg);
 }
 
-.sim-settings-label {
-    display: block;
-    font-size: calc(var(--mainFontSize) * 0.85);
-    color: var(--sim-text-dim);
-    margin-bottom: 4px;
+/* 코어가 slideToggle 로 display:block 을 주므로 display 는 건드리지 않는다 */
+.sim-settings-section > .inline-drawer-content {
+    padding: 0 0 10px;
 }
 
-.sim-settings-hr {
-    margin: 14px 0;
+/* 설정 하나 = 카드 하나 */
+.sim-setting-card {
+    margin: 6px 0;
+    padding: 10px 12px;
+    border: 1px solid var(--SmartThemeBorderColor);
+    border-radius: 10px;
+    background-color: color-mix(in srgb, var(--SmartThemeBodyColor) 4%, transparent);
+    transition: opacity 0.15s ease;
 }
 
-.sim-settings-checkbox {
-    margin-bottom: 8px;
+/* 꺼둔 옵션은 한 톤 낮춘다 */
+.sim-card-check:has(> label.checkbox_label > input[type="checkbox"]:not(:checked)) {
+    opacity: 0.62;
+}
+
+.sim-setting-card > label.checkbox_label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
     cursor: pointer;
 }
 
-.sim-settings-checkbox:last-of-type {
-    margin-bottom: 4px;
+.sim-setting-card > label.checkbox_label > input[type="checkbox"] {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    margin: 0;
 }
 
-.sim-settings-hint {
-    font-size: calc(var(--mainFontSize) * 0.75);
-    color: var(--sim-text-dim);
-    line-height: 1.5;
-    margin: 0 0 10px;
+.sim-setting-card strong {
+    font-weight: 600;
 }
 
-.sim-settings-subblock {
+.sim-card-title {
+    display: block;
+}
+
+.sim-setting-card small.notes {
+    display: block;
+    margin: 3px 0 0;
+    line-height: 1.45;
+    opacity: 0.7;
+}
+
+/* 체크박스 카드의 설명·하위 옵션은 체크박스 폭만큼 들여 제목 글자에 맞춘다 */
+.sim-card-check > small.notes,
+.sim-card-check > .sim-accent-row {
+    margin-left: 28px;
+}
+
+.sim-setting-card .text_pole {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 6px 0 0;
+}
+
+.sim-setting-card .sim-icon-grid {
+    margin: 8px 0 0;
+}
+
+/* 하위 옵션은 들여쓰지 않고 구분선 아래 카드 폭 그대로 */
+.sim-card-sub {
     display: flex;
     flex-direction: column;
+    margin-top: 10px;
+    padding-top: 2px;
+    border-top: 1px solid var(--sim-line);
+}
+
+.sim-sub-label {
+    display: block;
+    margin-top: 10px;
+    font-weight: 600;
+    font-size: calc(var(--mainFontSize) * 0.9);
+}
+
+.sim-sub-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.sim-card-sub .sim-sub-label-row {
+    margin-top: 10px;
+}
+
+.sim-sub-label-row .sim-sub-label {
+    margin-top: 0;
+}
+
+.sim-card-row {
+    display: flex;
     gap: 10px;
-    margin: 6px 0 10px;
-    padding-left: 2px;
+}
+
+.sim-card-col {
+    flex: 1;
+    min-width: 0;
+}
+
+.sim-card-narrow {
+    flex: 0 0 80px;
+}
+
+.sim-section-note {
+    display: block;
+    margin: 0 2px 2px;
+    line-height: 1.45;
+    opacity: 0.7;
+}
+
+.sim-setting-card .sim-accent-row {
+    margin-top: 8px;
+    margin-bottom: 0;
 }
 
 .sim-settings-textarea {
@@ -1361,6 +1502,18 @@
     resize: vertical;
     line-height: 1.5;
     font-family: inherit;
+}
+
+.sim-mini-btns {
+    display: flex;
+    gap: 4px;
+}
+
+.sim-btn.sim-settings-mini-btn.menu_button {
+    margin: 0;
+    padding: 2px 8px;
+    font-size: calc(var(--mainFontSize) * 0.8);
+    gap: 4px;
 }
 
 .sim-settings-wide-btn {
@@ -2110,9 +2263,6 @@
     background: transparent;
 }
 
-.sim-accent-row .sim-settings-hint {
-    margin: 0;
-}
 
 /* 생성 중 '취소'로 바뀐 주 버튼 */
 .sim-btn-primary.sim-btn-danger {
@@ -2508,4 +2658,16 @@
 
 .sim-chapter-row .sim-chapter-tool.sim-btn-icon-danger:not(:disabled):hover {
     color: var(--sim-danger);
+}
+
+/* 글 쓰는 대화상자(OOC·통제광·대화 재시도)는 컴 화면에서 넓게 */
+@media (min-width: 769px) {
+    .sim-dialog-box:has(.sim-revision-textarea) {
+        width: min(560px, calc(100vw - 48px));
+        max-width: none;
+    }
+
+    .sim-dialog-box .text_pole.sim-revision-textarea {
+        min-height: 180px;
+    }
 }

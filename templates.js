@@ -25,7 +25,135 @@ export function buildPopupHTML() {
     </div>`;
 }
 
+// 항목마다 ST 접이식 서랍(inline-drawer) — 중첩해도 코어가 바로 아래 내용만 토글한다
+function settingsSection(icon, title, body) {
+    return `
+                    <div class="inline-drawer sim-settings-section">
+                        <div class="inline-drawer-toggle inline-drawer-header">
+                            <b><i class="fa-solid ${icon}"></i> ${title}</b>
+                            <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
+                        </div>
+                        <div class="inline-drawer-content">${body}
+                        </div>
+                    </div>`;
+}
+
 export function buildSettingsHTML() {
+    const display = `
+                            <div class="sim-setting-card">
+                                <strong class="sim-card-title">이름</strong>
+                                <small class="notes">지팡이 메뉴 버튼과 창 제목에 함께 쓰입니다.</small>
+                                <input type="text" id="sim-display-name" class="text_pole" placeholder="시뮬레이션" maxlength="20" />
+                            </div>
+                            <div class="sim-setting-card">
+                                <strong class="sim-card-title">아이콘</strong>
+                                <div id="sim-icon-grid" class="sim-icon-grid"></div>
+                            </div>
+                            <div class="sim-setting-card sim-card-check">
+                                <label class="checkbox_label" for="sim-accent-custom-toggle">
+                                    <input type="checkbox" id="sim-accent-custom-toggle" />
+                                    <strong>강조색 직접 지정</strong>
+                                </label>
+                                <small class="notes">시뮬 창의 주요 버튼·선택 표시·아이콘에 쓰는 색입니다. 끄면 테마 색을 따라갑니다.</small>
+                                <div class="sim-accent-row" id="sim-accent-row">
+                                    <input type="color" id="sim-accent-color" aria-label="강조색" />
+                                </div>
+                            </div>`;
+
+    const behavior = `
+                            <div class="sim-setting-card sim-card-check">
+                                <label class="checkbox_label" for="sim-notifications-toggle">
+                                    <input type="checkbox" id="sim-notifications-toggle" />
+                                    <strong>완료 알림</strong>
+                                </label>
+                                <small class="notes">시뮬 생성이 끝나면 알림을 띄웁니다.</small>
+                            </div>
+                            <div class="sim-setting-card sim-card-check">
+                                <label class="checkbox_label" for="sim-prompt-intercept-toggle">
+                                    <input type="checkbox" id="sim-prompt-intercept-toggle" />
+                                    <strong>전송 전 프롬프트 확인</strong>
+                                </label>
+                                <small class="notes">전송·재생성·이어쓰기·통제광 직전에 최종 프롬프트를 보여주고 보낼지 묻습니다. (여러 방에 보내기는 제외)</small>
+                            </div>
+                            <div class="sim-setting-card">
+                                <strong class="sim-card-title">기본 주입 위치</strong>
+                                <small class="notes">새 시뮬을 만들 때 처음 선택되는 값입니다.</small>
+                                <select id="sim-default-position" class="text_pole"></select>
+                            </div>`;
+
+    const translation = `
+                            <div class="sim-setting-card sim-card-check">
+                                <label class="checkbox_label" for="sim-translation-toggle">
+                                    <input type="checkbox" id="sim-translation-toggle" />
+                                    <strong>응답 번역</strong>
+                                </label>
+                                <small class="notes">파트 ⋯ 메뉴에 번역 버튼이 생깁니다.</small>
+                                <div id="sim-translation-settings" class="sim-card-sub" style="display:none;">
+                                    <label class="sim-sub-label" for="sim-translation-profile">Connection Profile</label>
+                                    <select id="sim-translation-profile" class="text_pole connection_profile"></select>
+                                    <label class="sim-sub-label" for="sim-vertex-auth-mode">Vertex AI Auth Mode</label>
+                                    <small class="notes">Vertex AI 프로필을 쓸 때만 해당됩니다.</small>
+                                    <select id="sim-vertex-auth-mode" class="text_pole">
+                                        <option value="express">Express (API Key)</option>
+                                        <option value="full">Full (Service Account JSON)</option>
+                                    </select>
+                                    <label class="sim-sub-label" for="sim-translation-lang">번역 대상 언어</label>
+                                    <input type="text" id="sim-translation-lang" class="text_pole" placeholder="한국어" />
+                                    <div class="sim-sub-label-row">
+                                        <label class="sim-sub-label" for="sim-translation-prompt">번역 지시</label>
+                                        <div class="sim-mini-btns">
+                                            <button class="menu_button sim-btn sim-settings-mini-btn" id="sim-translation-prompt-default-btn" title="기본 지시로 되돌리기">
+                                                <i class="fa-solid fa-rotate-left"></i> 기본값
+                                            </button>
+                                            <button class="menu_button sim-btn sim-settings-mini-btn editor_maximize" data-for="sim-translation-prompt" title="크게 편집">
+                                                <i class="fa-solid fa-maximize"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <small class="notes"><code>{{language}}</code> 자리에 대상 언어가 들어갑니다. 고치거나 덧붙여도 되고, 다 지우면 지시 없이 본문만 보냅니다.</small>
+                                    <textarea id="sim-translation-prompt" class="text_pole sim-settings-textarea" rows="5"></textarea>
+                                </div>
+                            </div>`;
+
+    const lore = `
+                            <small class="notes sim-section-note">시뮬 응답의 ⋮ → 로어북 엔트리로 만들 때의 기본값입니다. 만들 때마다 바꿀 수 있습니다.</small>
+                            <div class="sim-setting-card">
+                                <strong class="sim-card-title">기본 활성화 방식</strong>
+                                <select id="sim-lore-default-activation" class="text_pole"></select>
+                            </div>
+                            <div class="sim-setting-card">
+                                <div class="sim-card-row">
+                                    <div class="sim-card-col">
+                                        <strong class="sim-card-title">기본 위치</strong>
+                                        <select id="sim-lore-default-position" class="text_pole"></select>
+                                    </div>
+                                    <div class="sim-card-col sim-card-narrow" id="sim-lore-default-depth-block">
+                                        <strong class="sim-card-title">깊이</strong>
+                                        <input type="number" id="sim-lore-default-depth" class="text_pole" min="0" max="999" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="sim-setting-card">
+                                <strong class="sim-card-title">요약용 Connection Profile</strong>
+                                <small class="notes">비워두면 현재 API·프리셋으로 요약합니다.</small>
+                                <select id="sim-lore-profile" class="text_pole connection_profile"></select>
+                            </div>
+                            <div class="sim-setting-card">
+                                <div class="sim-sub-label-row">
+                                    <strong class="sim-card-title">요약 프롬프트</strong>
+                                    <div class="sim-mini-btns">
+                                        <button class="menu_button sim-btn sim-settings-mini-btn" id="sim-lore-prompt-default-btn" title="기본 프롬프트 불러오기">
+                                            <i class="fa-solid fa-rotate-left"></i> 기본값
+                                        </button>
+                                        <button class="menu_button sim-btn sim-settings-mini-btn editor_maximize" data-for="sim-lore-prompt" title="크게 편집">
+                                            <i class="fa-solid fa-maximize"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <small class="notes">비워두면 기본 프롬프트를 씁니다. 시뮬 응답이 들어갈 자리는 <code>{{response}}</code>, 빠뜨리면 끝에 자동으로 붙습니다.</small>
+                                <textarea id="sim-lore-prompt" class="text_pole sim-settings-textarea" placeholder="비워두면 기본 프롬프트 사용"></textarea>
+                            </div>`;
+
     return `
     <div id="sim-manager-settings">
         <div class="inline-drawer">
@@ -35,125 +163,18 @@ export function buildSettingsHTML() {
             </div>
             <div class="inline-drawer-content">
                 <div class="sim-settings-body">
-                    <h4 class="sim-settings-title">표시 설정</h4>
-                    <div class="sim-settings-block">
-                        <label class="sim-settings-label" for="sim-display-name">이름 (지팡이 버튼 · 헤더 공통)</label>
-                        <input type="text" id="sim-display-name" class="text_pole" placeholder="시뮬레이션" maxlength="20" />
+                    <div class="sim-settings-quick">
+                        <button class="menu_button sim-btn sim-btn-primary" id="sim-global-viewer-btn">
+                            <i class="fa-solid fa-layer-group"></i> 모아보기
+                        </button>
+                        <button class="menu_button sim-btn" id="sim-open-prompt-manager-btn">
+                            <i class="fa-solid fa-bookmark"></i> 저장된 프롬프트
+                        </button>
                     </div>
-                    <div class="sim-settings-block">
-                        <label class="sim-settings-label">아이콘</label>
-                        <div id="sim-icon-grid" class="sim-icon-grid"></div>
-                    </div>
-                    <label class="checkbox_label sim-settings-checkbox">
-                        <input type="checkbox" id="sim-accent-custom-toggle" />
-                        강조색 직접 지정
-                    </label>
-                    <div class="sim-accent-row" id="sim-accent-row">
-                        <input type="color" id="sim-accent-color" aria-label="강조색" />
-                        <span class="sim-settings-hint">끄면 테마 색을 따라갑니다.</span>
-                    </div>
-
-                    <hr class="sim-settings-hr" />
-
-                    <label class="checkbox_label sim-settings-checkbox">
-                        <input type="checkbox" id="sim-notifications-toggle" />
-                        시뮬 완료 시 알림 표시
-                    </label>
-                    <label class="checkbox_label sim-settings-checkbox">
-                        <input type="checkbox" id="sim-prompt-intercept-toggle" />
-                        전송 전 프롬프트 확인
-                    </label>
-                    <div class="sim-settings-hint">
-                        켜면 시뮬 전송·재생성·이어쓰기·통제광 직전에 조립이 끝난 최종 프롬프트를 보여주고
-                        전송할지 물어봅니다. (여러 방에 보내기는 제외)
-                    </div>
-
-                    <hr class="sim-settings-hr" />
-
-                    <button class="menu_button sim-btn sim-btn-primary sim-settings-wide-btn" id="sim-global-viewer-btn">
-                        <i class="fa-solid fa-layer-group"></i> 시뮬레이션 모아보기
-                    </button>
-
-                    <hr class="sim-settings-hr" />
-
-                    <h4 class="sim-settings-title">기본 주입 위치</h4>
-                    <div class="sim-settings-block">
-                        <label class="sim-settings-label">새 시뮬 생성 시 기본 선택값</label>
-                        <select id="sim-default-position" class="text_pole"></select>
-                    </div>
-
-                    <hr class="sim-settings-hr" />
-
-                    <h4 class="sim-settings-title">번역 설정</h4>
-                    <label class="checkbox_label sim-settings-checkbox">
-                        <input type="checkbox" id="sim-translation-toggle" />
-                        응답 번역 기능 사용
-                    </label>
-                    <div id="sim-translation-settings" class="sim-settings-subblock" style="display:none;">
-                        <div class="sim-settings-block">
-                            <label class="sim-settings-label">Connection Profile</label>
-                            <select id="sim-translation-profile" class="text_pole connection_profile"></select>
-                        </div>
-                        <div class="sim-settings-block">
-                            <label class="sim-settings-label">Vertex AI Auth Mode (Vertex AI 프로필만 해당)</label>
-                            <select id="sim-vertex-auth-mode" class="text_pole">
-                                <option value="express">Express (API Key)</option>
-                                <option value="full">Full (Service Account JSON)</option>
-                            </select>
-                        </div>
-                        <div class="sim-settings-block">
-                            <label class="sim-settings-label">번역 대상 언어</label>
-                            <input type="text" id="sim-translation-lang" class="text_pole" placeholder="한국어" />
-                        </div>
-                        <div class="sim-settings-block">
-                            <label class="sim-settings-label">커스텀 번역 프롬프트 (선택)</label>
-                            <textarea id="sim-translation-prompt" class="text_pole sim-settings-textarea" placeholder="비워두면 기본 프롬프트 사용"></textarea>
-                        </div>
-                    </div>
-
-                    <hr class="sim-settings-hr" />
-
-                    <h4 class="sim-settings-title">로어북 엔트리 생성</h4>
-                    <div class="sim-settings-hint">
-                        시뮬 상세 화면의 [로어북] 버튼으로 만들 엔트리의 기본값입니다.
-                        만들 때마다 팝업에서 바꿀 수 있습니다.
-                    </div>
-                    <div class="sim-settings-block">
-                        <label class="sim-settings-label">기본 활성화 방식</label>
-                        <select id="sim-lore-default-activation" class="text_pole"></select>
-                    </div>
-                    <div class="sim-settings-block">
-                        <label class="sim-settings-label">기본 위치</label>
-                        <select id="sim-lore-default-position" class="text_pole"></select>
-                    </div>
-                    <div class="sim-settings-block" id="sim-lore-default-depth-block">
-                        <label class="sim-settings-label">기본 깊이</label>
-                        <input type="number" id="sim-lore-default-depth" class="text_pole" min="0" max="999" />
-                    </div>
-                    <div class="sim-settings-block">
-                        <label class="sim-settings-label">요약용 Connection Profile (선택)</label>
-                        <select id="sim-lore-profile" class="text_pole connection_profile"></select>
-                    </div>
-                    <div class="sim-settings-hint">
-                        비워두면 현재 API·프리셋으로 요약합니다.
-                    </div>
-                    <div class="sim-settings-block">
-                        <label class="sim-settings-label">요약 프롬프트 (선택)</label>
-                        <textarea id="sim-lore-prompt" class="text_pole sim-settings-textarea" placeholder="비워두면 기본 프롬프트 사용"></textarea>
-                    </div>
-                    <button class="menu_button sim-btn sim-settings-wide-btn" id="sim-lore-prompt-default-btn">
-                        <i class="fa-solid fa-rotate-left"></i> 기본 프롬프트 불러오기
-                    </button>
-                    <div class="sim-settings-hint">
-                        시뮬 응답이 들어갈 자리는 <code>{{response}}</code> 입니다.
-                        빠뜨리면 프롬프트 끝에 자동으로 붙습니다.
-                    </div>
-
-                    <hr class="sim-settings-hr" />
-
-                    <button class="menu_button sim-btn sim-btn-primary sim-settings-wide-btn" id="sim-open-prompt-manager-btn">
-                        <i class="fa-solid fa-bookmark"></i> 저장된 프롬프트 관리
-                    </button>
+${settingsSection('fa-palette', '화면', display)}
+${settingsSection('fa-paper-plane', '전송', behavior)}
+${settingsSection('fa-language', '번역', translation)}
+${settingsSection('fa-book', '로어북 엔트리', lore)}
                 </div>
             </div>
         </div>

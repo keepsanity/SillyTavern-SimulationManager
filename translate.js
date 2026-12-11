@@ -8,6 +8,7 @@ import {
 import {
     EXTENSION_NAME,
     DEBUG_PREFIX,
+    TRANSLATION_PROMPT,
 } from './constants.js';
 import { ensureSettings } from './config.js';
 import { S } from './state.js';
@@ -17,13 +18,8 @@ export function buildTranslationPrompt(text) {
     ensureSettings();
     const s = extension_settings[EXTENSION_NAME];
     const targetLang = s.translationTargetLang || '한국어';
-    const customPrompt = s.translationCustomPrompt?.trim();
-
-    if (customPrompt) {
-        return `${customPrompt}\n\nTarget language: ${targetLang}\n\nText to translate:\n${text}`;
-    }
-
-    return `[System: Translate the following text into ${targetLang}. Output ONLY the translated text, without any additional commentary, explanation, or notes. Preserve the original formatting, line breaks, and markdown syntax exactly.]\n\n${text}`;
+    const instruction = (s.translationPrompt ?? TRANSLATION_PROMPT).replaceAll('{{language}}', targetLang).trim();
+    return instruction ? `[System: ${instruction}]\n\n${text}` : text;
 }
 
 /**

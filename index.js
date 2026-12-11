@@ -32,6 +32,7 @@ import {
     LORE_POSITION_LABELS,
     LORE_POSITIONS,
     LORE_SUMMARY_PROMPT,
+    TRANSLATION_PROMPT,
 } from './constants.js';
 import {
     normalizeSimPosition,
@@ -385,9 +386,15 @@ function offerBranchSimCleanup() {
             });
         }
         if (transPrompt) {
-            transPrompt.value = extension_settings[EXTENSION_NAME].translationCustomPrompt || '';
+            // 기본값 그대로면 null 로 둬서 기본 지시가 바뀌면 따라가게 한다
+            transPrompt.value = extension_settings[EXTENSION_NAME].translationPrompt ?? TRANSLATION_PROMPT;
             transPrompt.addEventListener('input', () => {
-                extension_settings[EXTENSION_NAME].translationCustomPrompt = transPrompt.value;
+                extension_settings[EXTENSION_NAME].translationPrompt = transPrompt.value === TRANSLATION_PROMPT ? null : transPrompt.value;
+                saveSettingsDebounced();
+            });
+            document.getElementById('sim-translation-prompt-default-btn')?.addEventListener('click', () => {
+                transPrompt.value = TRANSLATION_PROMPT;
+                extension_settings[EXTENSION_NAME].translationPrompt = null;
                 saveSettingsDebounced();
             });
         }
